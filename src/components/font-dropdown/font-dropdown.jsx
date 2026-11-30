@@ -325,6 +325,8 @@ ModeToolsComponent.propTypes = {
     onHoverBubbly: PropTypes.func,
     onHoverBitsAndBytes: PropTypes.func,
     onHoverTechnological: PropTypes.func,
+    onHoverMinecraft: PropTypes.func,
+    onHoverMinecraftBold: PropTypes.func,
     onHoverArcade: PropTypes.func,
     onHoverScratch: PropTypes.func,
     onHoverFredoka: PropTypes.func,
