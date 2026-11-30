@@ -259,27 +259,14 @@ class TextTool extends paper.Tool {
         const textBoxMtx = this.textBox.matrix;
         const calculated = new paper.Matrix();
 
-        // In RTL, the element is moved relative to its parent's right edge instead of its left
-        // edge. We need to correct for this in order for the element to overlap the object in paper.
-        let tx = 0;
-        if ((TextTool.textAlignment === "right") && this.element.parentElement) {
-            tx = -this.element.parentElement.clientWidth;
-        }
-        if ((TextTool.textAlignment === "center") && this.element.parentElement) {
-            tx = -this.element.parentElement.clientWidth / 2;
-        }
-
         // The transform origin in paper is x at justification side, y at the baseline of the text.
         // The offset from (0, 0) to the upper left corner is recorded by internalBounds
         // (so this.textBox.internalBounds.y is negative).
         // Move the transform origin down to the text baseline to match paper
-        let existingTransform = this.element.style.transform || '';
-        existingTransform = existingTransform.replace(/matrix\([^)]+\)\s*/g, '');
-
         this.element.style.transformOrigin = `${-this.textBox.internalBounds.x}px ${-this.textBox.internalBounds.y}px`;
 
         // Start by translating the element up so that its (0, 0) is now at the text baseline, like in paper
-        calculated.translate(tx, this.textBox.internalBounds.y);
+        calculated.translate(this.textBox.internalBounds.x, this.textBox.internalBounds.y);
         calculated.append(viewMtx);
         calculated.append(textBoxMtx);
         let newMatrixTransform = `matrix(${calculated.a}, ${calculated.b}, ${calculated.c}, ${calculated.d}, ${calculated.tx}, ${calculated.ty})`;
@@ -420,6 +407,7 @@ class TextTool extends paper.Tool {
         if (this.mode === TextTool.TEXT_EDIT_MODE) {
             this.textBox.content = this.element.value;
         }
+        if (this.alignment !== "left") this.calculateMatrix(paper.view.matrix);
         this.resizeGuide();
     }
     resizeGuide () {

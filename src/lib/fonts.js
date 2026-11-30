@@ -9,6 +9,8 @@ const Fonts = {
     BUBBLY: 'Bubbly',
     BITSANDBYTES: 'Bits and Bytes',
     TECHNOLOGICAL: 'Technological',
+    MINECRAFT: 'Minecraft',
+    MINECRAFT_BOLD: 'Minecraft Bold',
     ARCADE: 'Arcade',
     ARCHIVO: 'Archivo',
     ARCHIVOBLACK: 'Archivo Black',

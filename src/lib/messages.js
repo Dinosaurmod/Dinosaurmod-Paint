@@ -75,6 +75,11 @@ const messages = defineMessages({
         defaultMessage: 'Arrow',
         description: 'Label for the arrow tool',
         id: 'paint.arrowMode.arrow'
+    },
+    pan: {
+        defaultMessage: 'Pan',
+        description: 'Label for the pan tool',
+        id: 'pm.paint.panMode.pan'
     }
 });
 

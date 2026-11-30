@@ -7,6 +7,7 @@ const vectorModesObj = {
     FILL: null,
     SELECT: null,
     RESHAPE: null,
+    PAN: null,
     PEN: null,
     OVAL: null,
     RECT: null,
@@ -28,7 +29,8 @@ const bitmapModesObj = {
     BIT_TEXT: null,
     BIT_FILL: null,
     BIT_ERASER: null,
-    BIT_SELECT: null
+    BIT_SELECT: null,
+    BIT_PAN: null
 };
 const VectorModes = keyMirror(vectorModesObj);
 const BitmapModes = keyMirror(bitmapModesObj);

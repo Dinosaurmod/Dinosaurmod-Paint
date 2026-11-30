@@ -36,6 +36,8 @@ import ArrowMode from '../../containers/arrow-mode.jsx';
 import PerspectiveMode from '../../containers/perspective-mode.jsx';
 import ReshapeMode from '../../containers/reshape-mode.jsx';
 import SelectMode from '../../containers/select-mode.jsx';
+import PanMode from '../../containers/pan-mode.jsx';
+import BitPanMode from '../../containers/bit-pan-mode.jsx';
 import StrokeColorIndicatorComponent from '../../containers/stroke-color-indicator.jsx';
 import StrokeWidthIndicatorComponent from '../../containers/stroke-width-indicator.jsx';
 import TextMode from '../../containers/text-mode.jsx';
@@ -157,6 +159,7 @@ const PaintEditorComponent = props => (
                     {new URLSearchParams(location.search).has('livetests') && (<PerspectiveMode
                         onUpdateImage={props.onUpdateImage}
                     />)}
+                    <PanMode />
                     <BrushMode
                         onUpdateImage={props.onUpdateImage}
                     />
@@ -196,6 +199,7 @@ const PaintEditorComponent = props => (
 
             {props.canvas !== null && isBitmap(props.format) ? ( // eslint-disable-line no-negated-condition
                 <div className={styles.modeSelector}>
+                    <BitPanMode />
                     <BitBrushMode
                         onUpdateImage={props.onUpdateImage}
                     />

@@ -180,6 +180,27 @@ const ModeToolsComponent = props => (
                         getFontName={props.getFontName}
                     />
                 </Button>
+                {/*The Minecraft and MinecraftBold fonts were sourced from Electramod*/}
+                <Button
+                    className={classNames(styles.modMenuItem)}
+                    onClick={props.onChoose}
+                    onMouseOver={props.onHoverMinecraft}
+                >
+                    <DisplayFont
+                        font={Fonts.MINECRAFT}
+                        getFontName={props.getFontName}
+                    />
+                </Button>
+                <Button
+                    className={classNames(styles.modMenuItem)}
+                    onClick={props.onChoose}
+                    onMouseOver={props.onHoverMinecraftBold}
+                >
+                    <DisplayFont
+                        font={Fonts.MINECRAFT_BOLD}
+                        getFontName={props.getFontName}
+                    />
+                </Button>
                 <Button
                     className={classNames(styles.modMenuItem)}
                     onClick={props.onChoose}

@@ -269,6 +269,16 @@ class FontDropdown extends React.Component {
             this.props.changeFont(Fonts.ARCHIVOBLACK);
         }
     }
+    handleChangeFontMinecraft() {
+        if (this.dropDown.isOpen()) {
+            this.props.changeFont(Fonts.MINECRAFT);
+        }
+    }
+    handleChangeFontMinecraftBold() {
+        if (this.dropDown.isOpen()) {
+            this.props.changeFont(Fonts.MINECRAFT_BOLD);
+        }
+    }
     handleChangeFontImpact() {
         if (this.dropDown.isOpen()) {
             this.props.changeFont(Fonts.IMPACT);
@@ -405,6 +415,8 @@ class FontDropdown extends React.Component {
                 onHoverArchivo={this.handleChangeFontArchivo}
                 onHoverArchivoBlack={this.handleChangeFontArchivoBlack}
                 onHoverScratch={this.handleChangeFontScratch}
+                onHoverMinecraft={this.handleChangeFontMinecraft}
+                onHoverMinecraftBold={this.handleChangeFontMinecraftBold}
                 onHoverFredoka={this.handleChangeFontFredoka}
                 onHoverImpact={this.handleChangeFontImpact}
                 onHoverSansSerif={this.handleChangeFontSansSerif}
