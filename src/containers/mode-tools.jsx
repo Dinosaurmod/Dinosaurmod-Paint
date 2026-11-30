@@ -390,7 +390,27 @@ class ModeTools extends React.Component {
 
         for (let i = 0; i < selectedItems.length; i++) {
             if (selectedItems[i].className === "PointText") {
-                const path = await this.convertText2Path(selectedItems[i]);
+                const textNode = selectedItems[i];
+                const fontURL = this.extractFontURL(textNode.font);
+                const path = await new Promise((resolve) => {
+                    opentype.load(fontURL, (err, font) => {
+                        if (err) {
+                            console.warn("Font merge load error:", err);
+                            resolve(undefined);
+                            return;
+                        }
+
+                        const pathData = font.getPath(
+                            textNode.content, 0, 0,
+                            textNode.fontSize || 16
+                        ).toPathData();
+
+                        const compound = new paper.CompoundPath(pathData);
+                        compound.fillColor = this.fillColor || "black";
+                        compound.matrix = textNode.matrix.clone();
+                        resolve(compound);
+                    });
+                });
                 if (path) selectedItems[i] = path;
                 setItemSelection(selectedItems[i], true);
             }
