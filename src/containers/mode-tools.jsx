@@ -392,8 +392,11 @@ class ModeTools extends React.Component {
             if (selectedItems[i].className === "PointText") {
                 const path = await this.convertText2Path(selectedItems[i]);
                 if (path) selectedItems[i] = path;
+                setItemSelection(selectedItems[i], true);
             }
         }
+
+        this.props.onUpdateImage();
     }
 
     async handleMergeShape (event, operation = "unite") {
@@ -435,7 +438,7 @@ class ModeTools extends React.Component {
             }
         }
 
-        setItemSelection(results[0], true);
+        setItemSelection(topItem, true);
         this.props.onUpdateImage();
     }
 
