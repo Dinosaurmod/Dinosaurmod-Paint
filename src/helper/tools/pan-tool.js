@@ -33,7 +33,7 @@ class PanTool extends paper.Tool {
         if (!this.active) return;
 
         const delta = event.point.subtract(event.lastPoint);
-        paper.view.translate(delta.divide(paper.view.zoom));
+        paper.view.translate(delta);
     }
 
     handleTouchEnd(event) {
