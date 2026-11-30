@@ -263,6 +263,9 @@ class TextTool extends paper.Tool {
         // The offset from (0, 0) to the upper left corner is recorded by internalBounds
         // (so this.textBox.internalBounds.y is negative).
         // Move the transform origin down to the text baseline to match paper
+        let existingTransform = this.element.style.transform || '';
+        existingTransform = existingTransform.replace(/matrix\([^)]+\)\s*/g, '');
+        
         this.element.style.transformOrigin = `${-this.textBox.internalBounds.x}px ${-this.textBox.internalBounds.y}px`;
 
         // Start by translating the element up so that its (0, 0) is now at the text baseline, like in paper
