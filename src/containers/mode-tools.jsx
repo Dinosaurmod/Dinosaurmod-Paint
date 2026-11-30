@@ -385,7 +385,7 @@ class ModeTools extends React.Component {
         });
     }
 
-    handleTextVectorize () {
+    async handleTextVectorize () {
         const selectedItems = getSelectedRootItems();
 
         for (let i = 0; i < selectedItems.length; i++) {
