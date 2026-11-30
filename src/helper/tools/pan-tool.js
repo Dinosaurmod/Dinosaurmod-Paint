@@ -21,18 +21,19 @@ class PanTool extends paper.Tool {
         this.onTouchDrag = this.handleTouchDrag;
         this.onTouchEnd = this.handleTouchEnd;
 
+        this.startPoint = null;
         this.active = false;
     }
 
     handleTouchStart(event) {
         if (event.event.touches.length !== 1) return;
+        this.startPoint = event.point;
         this.active = true;
     }
 
     handleTouchDrag(event) {
         if (!this.active) return;
-
-        const delta = event.point.subtract(event.lastPoint);
+        const delta = event.point.subtract(this.startPoint);
         paper.view.translate(delta);
     }
 
@@ -40,6 +41,7 @@ class PanTool extends paper.Tool {
         // Deactivate once no fingers remain on the screen
         if (event.event.touches.length === 0) {
             this.active = false;
+            this.startPoint = null;
         }
     }
 
