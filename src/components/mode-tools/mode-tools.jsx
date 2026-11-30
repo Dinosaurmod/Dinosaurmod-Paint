@@ -881,13 +881,13 @@ const ModeToolsComponent = props => {
                             highlighted={props.isTextBold}
                         />
                     </InputGroup>
-                    {!isBitmap(props.format) && (<InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
+                    {/*!isBitmap(props.format) && (<InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
                         <LabeledIconButton
                             imgSrc={vectorizeIcon}
                             title={'Vectorize'}
                             onClick={props.onTextVectorize}
                         />
-                    </InputGroup>)}
+                    </InputGroup>)*/}
                 </div>
             );
         case Modes.BIT_RECT:
@@ -1040,8 +1040,6 @@ ModeToolsComponent.propTypes = {
     onTextAlignRight: PropTypes.func.isRequired,
     onTextAlignCenter: PropTypes.func.isRequired,
     textAlignmentProp: PropTypes.string.isRequired,
-
-    onTextVectorize: PropTypes.func.isRequired,
 
     onTextItalic: PropTypes.func.isRequired,
     onTextUnderline: PropTypes.func.isRequired,

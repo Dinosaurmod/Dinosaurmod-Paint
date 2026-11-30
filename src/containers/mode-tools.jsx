@@ -333,92 +333,6 @@ class ModeTools extends React.Component {
         return !!TextTool.isBold
     }
 
-    /*
-        utility funcs for 'handleMergeShape'
-        convert text nodes to paths to allow merging
-    */
-    extractFontURL(fontName) {
-        const manager = window.vm ? window.vm.runtime.fontManager : undefined;
-        if (!manager) return undefined;
-
-        const customCheck = manager.fonts.find(f => !f.system && fontName.includes(f.family));
-        if (customCheck) return customCheck.asset.encodeDataURI();
-        else {
-            // could be a default font
-            if (!this._defaultCache) {
-                const defaultFontsCss = document.querySelector(`style[id="scratch-font-styles"]`).sheet;
-                this._defaultCache = {};
-                for (const rule of defaultFontsCss.cssRules) {
-                    if (rule.type === CSSRule.FONT_FACE_RULE) {
-                        const name = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
-                        this._defaultCache[name] = rule.style.getPropertyValue("src")
-                            .replace("url(\"", "").replace("\")", "");
-                    }
-                }
-            }
-
-            if (this._defaultCache[fontName]) return this._defaultCache[fontName];
-            else return undefined;
-        }
-    }
-
-    convertText2Path (textNode) {
-        const fontURL = this.extractFontURL(textNode.font);
-        return new Promise((resolve) => {
-            opentype.load(fontURL, (err, font) => {
-                if (err) {
-                    console.warn("Font merge load error:", err);
-                    resolve(undefined);
-                    return;
-                }
-
-                const pathData = font.getPath(
-                    textNode.content, 0, 0,
-                    textNode.fontSize || 16
-                ).toPathData();
-
-                const compound = new paper.CompoundPath(pathData);
-                compound.fillColor = this.fillColor || "black";
-                compound.matrix = textNode.matrix.clone();
-                resolve(compound);
-            });
-        });
-    }
-
-    async handleTextVectorize () {
-        const selectedItems = getSelectedRootItems();
-
-        for (let i = 0; i < selectedItems.length; i++) {
-            if (selectedItems[i].className === "PointText") {
-                const textNode = selectedItems[i];
-                const fontURL = this.extractFontURL(textNode.font);
-                const path = await new Promise((resolve) => {
-                    opentype.load(fontURL, (err, font) => {
-                        if (err) {
-                            console.warn("Font merge load error:", err);
-                            resolve(undefined);
-                            return;
-                        }
-
-                        const pathData = font.getPath(
-                            textNode.content, 0, 0,
-                            textNode.fontSize || 16
-                        ).toPathData();
-
-                        const compound = new paper.CompoundPath(pathData);
-                        compound.fillColor = this.fillColor || "black";
-                        compound.matrix = textNode.matrix.clone();
-                        resolve(compound);
-                    });
-                });
-                if (path) selectedItems[i] = path;
-                setItemSelection(selectedItems[i], true);
-            }
-        }
-
-        this.props.onUpdateImage();
-    }
-
     async handleMergeShape (event, operation = "unite") {
         const selectedItems = getSelectedRootItems();
         if (selectedItems.length < 2) {
@@ -426,40 +340,43 @@ class ModeTools extends React.Component {
             // we probably shouldnt select and merge everything
             return;
         }
-
-        // Convert possible text items to paths
-        for (let i = 0; i < selectedItems.length; i++) {
-            if (selectedItems[i].className === "PointText") {
-                const path = await this.convertText2Path(selectedItems[i]);
-                if (path) selectedItems[i] = path;
-            }
-        }
-
-         let topItem = selectedItems[0];
-        if (topItem.className !== "PointText" && !topItem.unite) {
+        if (!selectedItems[0].unite) {
             // we cant unite this item, cancel
             return;
         }
-        
-        if (typeof operation !== "string") operation = "unite";
+        const results = [];
 
         // unite the shapes together, creating a clone on top of the original
-        let oldTopItem;
-        for (let i = 1; i < selectedItems.length; i++) {
-            topItem = topItem[operation](selectedItems[i]);
-            if (oldTopItem) oldTopItem.remove();
-            oldTopItem = topItem;
+        if (typeof specificOperation === "string") {
+            let idx = 0;
+            selectedItems.forEach(item => {
+                if (idx === 0) {
+                    idx++;
+                    return;
+                }
+                const result = selectedItems[0][specificOperation](item);
+                results.push(result);
+                idx++;
+            });
+        } else {
+            let idx = 0;
+            selectedItems.forEach(item => {
+                if (idx === 0) {
+                    idx++;
+                    return;
+                }
+                const result = selectedItems[0].unite(item);
+                results.push(result);
+                idx++;
+            });
         }
 
-        // if shift is pressed, remove the old items
-        if (event.shiftKey) {
-            for (const item of selectedItems) {
-                item.remove();
-            }
+        if (results.length <= 1) {
+            setItemSelection(results[0], true);
+            this.props.onUpdateImage();
+        } else {
+            groupItems(results, this.props.clearSelectedItems, this.props.setSelectedItems, this.props.onUpdateImage);
         }
-
-        setItemSelection(topItem, true);
-        this.props.onUpdateImage();
     }
 
     handleMaskShape () {
@@ -600,8 +517,6 @@ class ModeTools extends React.Component {
                 onTextAlignCenter={this.handleTextAlignCenter}
 
                 textAlignmentProp={this.handleGetTextAlignment}
-
-                onTextVectorize={this.handleTextVectorize}
 
                 onTextItalic={this.handleTextItalic}
                 onTextUnderline={this.handleTextUnderline}
