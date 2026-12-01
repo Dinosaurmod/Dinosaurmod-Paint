@@ -402,51 +402,49 @@ class ModeTools extends React.Component {
         this.props.onUpdateImage();
     }
 
-    async handleMergeShape (event, operation = "unite") {
+    handleMergeShape (specificOperation) {
         const selectedItems = getSelectedRootItems();
         if (selectedItems.length < 2) {
             // If nothing or not enough items are selected,
             // we probably shouldnt select and merge everything
             return;
         }
-
-        // Convert possible text items to paths and exclude non-supported objects like Raster and Groups
-        for (let i = 0; i < selectedItems.length; i++) {
-            if (selectedItems[i].className === "PointText") {
-                const path = await this.convertText2Path(selectedItems[i]);
-                if (path) selectedItems[i] = path;
-            } else if (selectedItems[i].className === "Group" || selectedItems[i].className === "Raster") {
-                setItemSelection(selectedItems[i], false);
-                delete(selectedItems[i]);
-                continue;
-            }
-        }
-
-        let topItem = selectedItems[0];
-        if (topItem.className !== "PointText" && !topItem.unite) {
+        if (!selectedItems[0].unite) {
             // we cant unite this item, cancel
             return;
         }
-
-        if (typeof operation !== "string") operation = "unite";
-
+        const results = [];
         // unite the shapes together, creating a clone on top of the original
-        let oldTopItem;
-        for (let i = 1; i < selectedItems.length; i++) {
-            topItem = topItem[operation](selectedItems[i]);
-            if (oldTopItem) oldTopItem.remove();
-            oldTopItem = topItem;
+        if (typeof specificOperation === "string") {
+            let idx = 0;
+            selectedItems.forEach(item => {
+                if (idx === 0) {
+                    idx++;
+                    return;
+                }
+                const result = selectedItems[0][specificOperation](item);
+                results.push(result);
+                idx++;
+            });
+        } else {
+            let idx = 0;
+            selectedItems.forEach(item => {
+                if (idx === 0) {
+                    idx++;
+                    return;
+                }
+                const result = selectedItems[0].unite(item);
+                results.push(result);
+                idx++;
+            });
         }
 
-        // if shift is pressed, remove the old items
-        if (event.shiftKey) {
-            for (const item of selectedItems) {
-                item.remove();
-            }
+        if (results.length <= 1) {
+            setItemSelection(results[0], true);
+            this.props.onUpdateImage();
+        } else {
+            groupItems(results, this.props.clearSelectedItems, this.props.setSelectedItems, this.props.onUpdateImage);
         }
-
-        setItemSelection(topItem, true);
-        this.props.onUpdateImage();
     }
 
     handleMaskShape () {
