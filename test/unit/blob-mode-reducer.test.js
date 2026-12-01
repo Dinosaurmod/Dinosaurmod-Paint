@@ -30,7 +30,7 @@ test('changeBrushSize', () => {
 });
 
 test('invalidChangeBrushSize', () => {
-    const origState = {brushSize: 1 brushType: "CIRCLE", segSize: 1};
+    const origState = {brushSize: 1, brushType: "CIRCLE", segSize: 1};
 
     expect(brushReducer(origState /* state */, changeBrushSize('invalid argument') /* action */))
         .toBe(origState);
