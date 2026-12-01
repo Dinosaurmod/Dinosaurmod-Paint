@@ -365,7 +365,7 @@ class ModeTools extends React.Component {
         }
     }
 
-    convertText2Path (textNode) {
+    convertText2Path (textNode, fillColor) {
         const fontURL = this.extractFontURL(textNode.font);
         return new Promise((resolve) => {
             opentype.load(fontURL, (err, font) => {
@@ -381,7 +381,7 @@ class ModeTools extends React.Component {
                 ).toPathData();
 
                 const compound = new paper.CompoundPath(pathData);
-                compound.fillColor = this.fillColor || "black";
+                compound.fillColor = fillColor || this.fillColor || "black";
                 compound.matrix = textNode.matrix.clone();
                 resolve(compound);
             });
@@ -393,7 +393,7 @@ class ModeTools extends React.Component {
 
         for (let i = 0; i < selectedItems.length; i++) {
             if (selectedItems[i].className === "PointText") {
-                const path = await this.convertText2Path(selectedItems[i]);
+                const path = await this.convertText2Path(selectedItems[i], selectedItems[i].fillColor);
                 if (path) selectedItems[i] = path;
                 setItemSelection(selectedItems[i], true);
             }
@@ -418,7 +418,7 @@ class ModeTools extends React.Component {
             } else if (selectedItems[i].className === "Group" || selectedItems[i].className === "Raster") {
                 setItemSelection(selectedItems[i], false);
                 delete(selectedItems[i]);
-                i--;
+                continue;
             }
         }
 

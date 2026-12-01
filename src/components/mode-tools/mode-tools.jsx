@@ -27,6 +27,7 @@ import Label from '../forms/label.jsx';
 import { defineMessages, injectIntl, intlShape } from 'react-intl';
 import Input from '../forms/input.jsx';
 import ButtonGroup from '../button-group/button-group.jsx';
+import Button from '../button/button.jsx';
 import BooleanInput from '../forms/boolean.jsx';
 import InputGroup from '../input-group/input-group.jsx';
 import LabeledIconButton from '../labeled-icon-button/labeled-icon-button.jsx';
