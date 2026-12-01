@@ -33,6 +33,8 @@ class FontDropdown extends React.Component {
             'handleChangeFontFredoka',
             'handleChangeFontArchivo',
             'handleChangeFontArchivoBlack',
+            'handleChangeFontMinecraft',
+            'handleChangeFontMinecraftBold',
             'handleChangeFontImpact',
             'handleChangeFontChinese',
             'handleChangeFontJapanese',

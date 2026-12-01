@@ -8,7 +8,7 @@ import Dropdown from '../dropdown/dropdown.jsx';
 import MediaQuery from 'react-responsive';
 import layout from '../../lib/layout-constants';
 
-import { changeBrushSize, changeSegSize } from '../../reducers/brush-mode';
+import { changeBrushSize, changeSimplifySize, setBrushType } from '../../reducers/brush-mode';
 import { changeBrushSize as changeEraserSize } from '../../reducers/eraser-mode';
 import { changeRoundedCornerSize } from '../../reducers/rounded-rect-mode';
 import { changeTrianglePolyCount, changeTrianglePointCount } from '../../reducers/triangle-mode';
@@ -26,6 +26,7 @@ import LiveBoolInputHOC from '../forms/live-bool-input-hoc.jsx';
 import Label from '../forms/label.jsx';
 import { defineMessages, injectIntl, intlShape } from 'react-intl';
 import Input from '../forms/input.jsx';
+import ButtonGroup from '../button-group/button-group.jsx';
 import BooleanInput from '../forms/boolean.jsx';
 import InputGroup from '../input-group/input-group.jsx';
 import LabeledIconButton from '../labeled-icon-button/labeled-icon-button.jsx';
@@ -104,6 +105,16 @@ const ModeToolsComponent = props => {
             defaultMessage: 'Eraser size',
             description: 'Label for the eraser size input',
             id: 'paint.modeTools.eraserSize'
+        },
+        brushCircle: {
+            defaultMessage: 'Circle Brush',
+            description: 'Label for the circle brush shape',
+            id: 'paint.modeTools.circleSquare'
+        },
+        brushSquare: {
+            defaultMessage: 'Square Brush',
+            description: 'Label for the square brush shape',
+            id: 'paint.modeTools.brushSquare'
         },
         roundedCornerSize: {
             defaultMessage: 'Rounded corner size',
@@ -307,6 +318,38 @@ const ModeToolsComponent = props => {
                                     onSubmit={changeFunctionSeg}
                                 />
                             </Label>
+                        )}
+                        {hasSimplifyOption && (
+                            <InputGroup>
+                                <ButtonGroup>
+                                    <Button
+                                        className={
+                                            classNames(styles.buttonGroupButton)
+                                        }
+                                        onClick={() => props.onBrushChange("CIRCLE")}
+                                    >
+                                        <img
+                                            alt={props.intl.formatMessage(messages.brushCircle)}
+                                            className={styles.buttonGroupButtonIcon}
+                                            draggable={false}
+                                            src={"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCBmaWxsPSIjMDBjM2ZmIiB3aWR0aD0iMTUiIGhlaWdodD0iMTUiIHJ4PSIxMDAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNSAyLjUpIi8+PC9zdmc+"}
+                                        />
+                                    </Button>
+                                    <Button
+                                        className={
+                                            classNames(styles.buttonGroupButton)
+                                        }
+                                        onClick={() => props.onBrushChange("SQUARE")}
+                                    >
+                                        <img
+                                            alt={props.intl.formatMessage(messages.brushSquare)}
+                                            className={styles.buttonGroupButtonIcon}
+                                            draggable={false}
+                                            src={"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCBmaWxsPSIjMDBjM2ZmIiB3aWR0aD0iMTUiIGhlaWdodD0iMTUiIHJ4PSIyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjUgMi41KSIvPjwvc3ZnPg=="}
+                                        />
+                                    </Button>
+                                </ButtonGroup>
+                            </InputGroup>
                         )}
                     </div>
                 );
@@ -881,13 +924,13 @@ const ModeToolsComponent = props => {
                             highlighted={props.isTextBold}
                         />
                     </InputGroup>
-                    {/*!isBitmap(props.format) && (<InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
+                    {!isBitmap(props.format) && (<InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
                         <LabeledIconButton
                             imgSrc={vectorizeIcon}
                             title={'Vectorize'}
                             onClick={props.onTextVectorize}
                         />
-                    </InputGroup>)*/}
+                    </InputGroup>)}
                 </div>
             );
         case Modes.BIT_RECT:
@@ -1003,6 +1046,7 @@ ModeToolsComponent.propTypes = {
     isInvertedValue: PropTypes.bool,
     clipboardItems: PropTypes.arrayOf(PropTypes.array),
     eraserValue: PropTypes.number,
+    brushType: PropTypes.string,
     roundedCornerValue: PropTypes.number,
     trianglePolyValue: PropTypes.number,
     trianglePointValue: PropTypes.number,
@@ -1021,6 +1065,7 @@ ModeToolsComponent.propTypes = {
     onCurvePoints: PropTypes.func.isRequired,
     onDelete: PropTypes.func.isRequired,
     onEraserSliderChange: PropTypes.func,
+    onBrushChange: PropTypes.func,
     onPerfectChange: PropTypes.func,
     onInvertedChange: PropTypes.func,
     onCornersToRoundChange: PropTypes.func,
@@ -1040,6 +1085,8 @@ ModeToolsComponent.propTypes = {
     onTextAlignRight: PropTypes.func.isRequired,
     onTextAlignCenter: PropTypes.func.isRequired,
     textAlignmentProp: PropTypes.string.isRequired,
+
+    onTextVectorize: PropTypes.func.isRequired,
 
     onTextItalic: PropTypes.func.isRequired,
     onTextUnderline: PropTypes.func.isRequired,
@@ -1065,6 +1112,7 @@ const mapStateToProps = state => ({
     segValue: state.scratchPaint.brushMode.segSize,
     clipboardItems: state.scratchPaint.clipboard.items,
     eraserValue: state.scratchPaint.eraserMode.brushSize,
+    brushType: state.scratchPaint.brushType,
     isPerfectValue: state.scratchPaint.isPerfectValue,
     isInvertedValue: state.scratchPaint.isInvertedValue,
     roundedCornerValue: state.scratchPaint.roundedRectMode.roundedCornerSize,
@@ -1099,6 +1147,9 @@ const mapDispatchToProps = dispatch => ({
     },
     onEraserSliderChange: eraserSize => {
         dispatch(changeEraserSize(eraserSize));
+    },
+    onBrushChange: type => {
+        dispatch(setBrushType(type));
     },
     onPerfectChange: isPerfectValue => {
         dispatch(setIsPerfectValue(isPerfectValue));
