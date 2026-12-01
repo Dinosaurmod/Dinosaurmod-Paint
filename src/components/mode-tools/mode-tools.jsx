@@ -283,6 +283,7 @@ const ModeToolsComponent = props => {
                 const changeFunctionSeg = props.onSegSliderChange;
                 const currentMessage = props.mode === Modes.BIT_LINE ? messages.thickness : messages.brushSize;
                 const hasAccuracyOption = props.mode === Modes.BRUSH;
+                const hasSimplifyOption = props.mode === Modes.BRUSH;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
                         <div>

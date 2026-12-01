@@ -410,15 +410,19 @@ class ModeTools extends React.Component {
             return;
         }
 
-        // Convert possible text items to paths
+        // Convert possible text items to paths and exclude non-supported objects like Raster and Groups
         for (let i = 0; i < selectedItems.length; i++) {
             if (selectedItems[i].className === "PointText") {
                 const path = await this.convertText2Path(selectedItems[i]);
                 if (path) selectedItems[i] = path;
+            } else if (selectedItems[i].className === "Group" || selectedItems[i].className === "Raster") {
+                setItemSelection(selectedItems[i], false);
+                delete(selectedItems[i]);
+                i--;
             }
         }
 
-         let topItem = selectedItems[0];
+        let topItem = selectedItems[0];
         if (topItem.className !== "PointText" && !topItem.unite) {
             // we cant unite this item, cancel
             return;
