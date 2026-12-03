@@ -48,7 +48,7 @@ class BitEraserMode extends React.Component {
         this.tool = new BitBrushTool(
             this.props.onUpdateImage,
             true /* isEraser */,
-            isInvertedValue: () => this.props.isInvertedValue
+            isInvertedValue: () => {return this.props.isInvertedValue}
         );
         this.tool.setBrushSize(this.props.bitEraserSize);
 
