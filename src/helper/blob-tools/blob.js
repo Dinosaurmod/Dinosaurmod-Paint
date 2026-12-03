@@ -257,15 +257,20 @@ class Blobbiness {
     mergeEraser(lastPath, isInverted) {
         const blob = this;
 
+        function canMerge (lP, it, invert) {
+            let touches = invert ? !blob.touches(lP, it) : blob.touches(lP, it);
+            return blob.isMergeable(lP, it) &&
+                touches &&
+                // Boolean operations will produce incorrect results if directly applied to compound path children,
+                // so exclude those. Their parents are also selected so boolean operations will apply to them.
+                !isCompoundPathChild(it);
+        };
+
         // Get all path items to merge with
         // If there are selected items, try to erase from amongst those.
         let items = getItems({
             match: function (item) {
-                return item.selected && blob.isMergeable(lastPath, item) &&
-                    blob.touches(lastPath, item) &&
-                    // Boolean operations will produce incorrect results if directly applied to compound path children,
-                    // so exclude those. Their parents are also selected so boolean operations will apply to them.
-                    !isCompoundPathChild(item);
+                return item.selected && canMerge(lastPath, item, isInverted);
             },
             class: paper.PathItem
         });
@@ -275,9 +280,7 @@ class Blobbiness {
             clearSelection(this.clearSelectedItems);
             items = getItems({
                 match: function (item) {
-                    return blob.isMergeable(lastPath, item) &&
-                        blob.touches(lastPath, item) &&
-                        !isCompoundPathChild(item);
+                    return canMerge(lastPath, item, isInverted);
                 },
                 class: paper.PathItem
             });
