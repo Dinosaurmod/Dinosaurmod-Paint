@@ -208,6 +208,9 @@ const ModeToolsComponent = props => {
         if (props.isPerfectValue !== false) {
             props.onPerfectChange(false);
         }
+        if (props.isInvertedValue !== false) {
+            props.onInvertedChange(false);
+        }
     }, []);
 
     const [icon1, setIcon1] = useState(topLeftRoundedIcon);
@@ -385,7 +388,7 @@ const ModeToolsComponent = props => {
                             value={currentEraserValue}
                             onSubmit={changeFunction}
                         />
-                        {new URLSearchParams(location.search).has('livetests') && (<Label text={"   " + "Inverted"}>
+                        {new URLSearchParams(location.search).has('livetests') && props.mode !== Modes.BIT_ERASER && (<Label text={"   " + "Inverted"}>
                         <LiveBooleanInput
                             range
                             small

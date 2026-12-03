@@ -33,7 +33,7 @@ class EraserMode extends React.Component {
             this.blob.setOptions({
                 isEraser: true,
                 ...nextProps.eraserModeState, 
-                isInvertedValue: this.props.isInvertedValue
+                isInvertedValue: () => this.props.isInvertedValue
             });
         }
     }
@@ -46,7 +46,7 @@ class EraserMode extends React.Component {
         }
     }
     activateTool () {
-        this.blob.activateTool({isEraser: true, ...this.props.eraserModeState, isInvertedValue: this.props.isInvertedValue});
+        this.blob.activateTool({isEraser: true, ...this.props.eraserModeState, isInvertedValue: () => this.props.isInvertedValue});
     }
     deactivateTool () {
         this.blob.deactivateTool();

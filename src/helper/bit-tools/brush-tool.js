@@ -10,10 +10,11 @@ class BrushTool extends paper.Tool {
      * @param {!function} onUpdateImage A callback to call when the image visibly changes
      * @param {boolean} isEraser True if brush should erase
      */
-    constructor (onUpdateImage, isEraser) {
+    constructor (onUpdateImage, isEraser, isInverted) {
         super();
         this.onUpdateImage = onUpdateImage;
         this.isEraser = isEraser;
+        this.isInverted = isInverted;
 
         // We have to set these functions instead of just declaring them because
         // paper.js tools hook up the listeners in the setter functions.

@@ -143,8 +143,8 @@ class Blobbiness {
             }
 
             if (blob.options.isEraser) {
-                console.log(blob.options.isInvertedValue)
-                blob.mergeEraser(lastPath, blob.options.isInvertedValue);
+                console.log(blob.options.isInvertedValue())
+                blob.mergeEraser(lastPath, blob.options.isInvertedValue());
             } else {
                 blob.mergeBrush(lastPath);
             }
