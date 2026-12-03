@@ -593,7 +593,7 @@ const getColorsFromSelection = function (selectedItems, bitmapMode) {
 
 const styleBlob = function (path, options) {
     if (options.isEraser) {
-        path.fillColor = 'white';
+        path.fillColor = '#ffffff80';
     } else if (options.fillColor) {
         path.fillColor = options.fillColor;
     } else {
@@ -612,7 +612,7 @@ const stylePath = function (path, strokeColor, strokeWidth) {
 
 const styleCursorPreview = function (path, options) {
     if (options.isEraser) {
-        path.fillColor = 'white';
+        path.fillColor = '#ffffff80';
         path.strokeColor = 'cornflowerblue';
         path.strokeWidth = 1;
     } else if (options.fillColor) {
