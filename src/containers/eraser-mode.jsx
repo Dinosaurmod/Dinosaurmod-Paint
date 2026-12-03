@@ -32,7 +32,8 @@ class EraserMode extends React.Component {
         } else if (nextProps.isEraserModeActive && this.props.isEraserModeActive) {
             this.blob.setOptions({
                 isEraser: true,
-                ...nextProps.eraserModeState
+                ...nextProps.eraserModeState, 
+                isInvertedValue: this.props.isInvertedValue
             });
         }
     }
