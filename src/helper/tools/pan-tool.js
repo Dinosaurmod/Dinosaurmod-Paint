@@ -17,50 +17,48 @@ class PanTool extends paper.Tool {
         this.onMouseDrag = this.handleMouseDrag;
         this.onMouseUp = this.handleMouseUp;
 
-        this.onTouchStart = this.handleTouchStart;
-        this.onTouchDrag = this.handleTouchDrag;
-        this.onTouchEnd = this.handleTouchEnd;
+        this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
         this.startPoint = null;
         this.active = false;
     }
 
-    handleTouchStart(event) {
-        if (event.event.touches.length !== 1) return;
-        this.startPoint = event.point;
-        this.active = true;
-    }
-
-    handleTouchDrag(event) {
-        if (!this.active) return;
-        const delta = event.point.subtract(this.startPoint);
-        paper.view.translate(delta);
-    }
-
-    handleTouchEnd(event) {
-        // Deactivate once no fingers remain on the screen
-        if (event.event.touches.length === 0) {
-            this.active = false;
-            this.startPoint = null;
+    handleMouseDown(event) {
+        if (this.isMobile) {
+            if (!event.event.changedTouches[0]) return;
+            this.startPoint = event.point;
+            this.active = true;
+        } else {
+            if (event.event.button > 0) return; // only first mouse button
+            this.setCursor(Cursors.GRABBING);
+            this.active = true;
         }
     }
 
-    handleMouseDown(event) {
-        if (event.event.button > 0) return; // only first mouse button
-        this.setCursor(Cursors.GRABBING);
-        this.active = true;
-    }
-
     handleMouseDrag(event) {
-        if (event.event.button > 0 || !this.active) return; // only first mouse button
-        
-        paper.view.translate(new paper.Point(event.event.movementX, event.event.movementY).divide(paper.view.zoom));
+        if (this.isMobile) {
+            if (!this.active) return;
+            const delta = event.point.subtract(this.startPoint);
+            paper.view.translate(delta);
+        } else {
+            if (event.event.button > 0 || !this.active) return; // only first mouse button
+            
+            paper.view.translate(new paper.Point(event.event.movementX, event.event.movementY).divide(paper.view.zoom));
+        }
     }
 
     handleMouseUp(event) {
-        if (event.event.button > 0) return; // only first mouse button
-        this.setCursor(Cursors.GRAB);
-        this.active = false;
+        if (this.isMobile) {
+            // Deactivate once no fingers remain on the screen
+            if (!event.event.changedTouches[0]) {
+                this.active = false;
+                this.startPoint = null;
+            }
+        } else {
+            if (event.event.button > 0) return; // only first mouse button
+            this.setCursor(Cursors.GRAB);
+            this.active = false;
+        }
     }
 
     deactivateTool () {

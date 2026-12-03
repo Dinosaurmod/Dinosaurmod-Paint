@@ -8,7 +8,7 @@ import Dropdown from '../dropdown/dropdown.jsx';
 import MediaQuery from 'react-responsive';
 import layout from '../../lib/layout-constants';
 
-import { changeBrushSize, changeSimplifySize, setBrushType } from '../../reducers/brush-mode';
+import { changeBrushSize, changeSegSize, setBrushType } from '../../reducers/brush-mode';
 import { changeBrushSize as changeEraserSize } from '../../reducers/eraser-mode';
 import { changeRoundedCornerSize } from '../../reducers/rounded-rect-mode';
 import { changeTrianglePolyCount, changeTrianglePointCount } from '../../reducers/triangle-mode';
