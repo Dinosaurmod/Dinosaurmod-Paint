@@ -321,7 +321,7 @@ class Blobbiness {
             }
 
             // Erase
-            const newPath = items[i].subtract(lastPath);
+            const newPath = !!isInverted ? items[i].intersect(lastPath) : items[i].subtract(lastPath);
             newPath.insertBelow(items[i]);
 
             // Gather path segments
@@ -343,7 +343,7 @@ class Blobbiness {
             for (let k = subpaths.length - 1; k >= 0; k--) {
                 const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2).point;
                 if (!!isInverted) {
-                    if ((!lastPath.contains(segMidpoint)) || (!newPath.contains(segMidpoint))) {
+                    if (!lastPath.contains(segMidpoint) || !newPath.contains(segMidpoint)) {
                         subpaths[k].remove();
                         subpaths.splice(k, 1);
                     }
