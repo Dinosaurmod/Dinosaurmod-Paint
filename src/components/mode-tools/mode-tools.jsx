@@ -272,6 +272,10 @@ const ModeToolsComponent = props => {
         setTick(tick + 1);
     };
 
+    useEffect(() => {
+        if (props.mode === Modes.TEXT || props.mode === Modes.BIT_TEXT) updateUI();
+    }, [props.textAlignmentProp, props.isTextBold, props.isTextUnderline, props.isTextItalic]);
+
     switch (props.mode) {
         case Modes.BRUSH:
         /* falls through */
@@ -393,7 +397,7 @@ const ModeToolsComponent = props => {
                             range
                             small
                             checked={!!currentInvertedValue}
-                            onChange={changeFunctionInvertedChange}
+                            onChange={(e) => changeFunctionInvertedChange(e.target.checked)}
                             style={{transform: "translate(-40%, 0%)"}}
                         />
                         </Label>)}
