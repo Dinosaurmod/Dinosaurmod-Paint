@@ -30,7 +30,6 @@ const ToolSelectComponent = props => (
         onClick={() => {
             props.onMouseDown();
             props.setIsPerfectValueTo(false);
-            props.setIsInvertedValueTo(false);
         }}
     >
         <img
@@ -62,9 +61,6 @@ ToolSelectComponent.propTypes = {
 const mapDispatchToProps = dispatch => ({
     setIsPerfectValueTo: e => {
         dispatch(setIsPerfectValue(e));
-    },
-    setIsInvertedValueTo: e => {
-        dispatch(setIsInvertedValue(e));
     }
 });
 

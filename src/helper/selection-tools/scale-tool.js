@@ -147,7 +147,7 @@ class ScaleTool {
             }
             
             const doShearing = (skx, sky, rectCorner = null) => {
-                /*const delta = event.point.subtract(this.pivot);
+                const delta = event.point.subtract(this.pivot);
                 switch (rectCorner == null ? this._getRectCornerNameByIndex(this.index) : rectCorner) {
                 case 'topCenter':
                     delta.x = -1;
@@ -167,45 +167,11 @@ class ScaleTool {
                     delta.x = 0;
                     delta.y = 0;
                 }
-                skx = delta.x;
-                sky = delta.y;*/
-                let offcenterPosition;
-                switch (rectCorner == null ? this._getRectCornerNameByIndex(this.index) : rectCorner) {
-                case 'topCenter':
-                    offcenterPosition = this.itemGroup.position.add(
-                        new paper.Point(0, skewBounds.height / 2)
-                    );
-                    break;
-                case 'bottomCenter':
-                    offcenterPosition = this.itemGroup.position.subtract(
-                        new paper.Point(0, skewBounds.height / 2)
-                    );
-                    break;
-                case 'leftCenter':
-                    offcenterPosition = this.itemGroup.position.add(
-                        new paper.Point(skewBounds.width / 2, 0)
-                    );
-                    break;
-                case 'rightCenter':
-                    offcenterPosition = this.itemGroup.position.subtract(
-                        new paper.Point(skewBounds.width / 2, 0)
-                    );
-                    break;
-                default: 
-                    offcenterPosition = this.itemGroup.position;
-                    break;
-                }
 
-                const shearX = (skx / skewBounds.height);
-                const shearY = (sky / skewBounds.width);
-
-                this.itemGroup.shear(shearX, shearY, offcenterPosition);
-                if (this.selectionAnchor) {
-                    this.selectionAnchor.shear(-shearX, -shearY);
-                }
+                doShear(delta.x, delta.y)
             }
             
-            if (this.isPerspective) {
+            if (this.isPerspective && !!this.isCorner) {
                 switch (this._getRectCornerNameByIndex(this.index)) {
                 case 'topLeft':
                     doShearing(this.lastSx, this.lastSy, 'topCenter');
