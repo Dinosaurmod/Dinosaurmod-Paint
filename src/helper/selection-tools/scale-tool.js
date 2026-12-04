@@ -146,51 +146,53 @@ class ScaleTool {
                 this.lastSy = 1;
             }
             
-            const doShearing = (skx, sky, rectCorner = null) => {
+            const doShearing = (rectCorner = null) => {
                 const delta = event.point.subtract(this.pivot);
                 switch (rectCorner == null ? this._getRectCornerNameByIndex(this.index) : rectCorner) {
                 case 'topCenter':
-                    delta.x = -1;
-                    delta.y = 0;
+                    delta.x = 0;
+                    delta.y = 1;
                     break;
                 case 'bottomCenter':
-                    delta.y = 0;
+                    delta.x = 0;
+                    delta.y = -1;
                     break;
                 case 'leftCenter':
-                    delta.y = -1;
-                    delta.x = 0;
+                    delta.x = 1;
+                    delta.y = 0;
                     break;
                 case 'rightCenter':
-                    delta.x = 0;
+                    delta.x = -1;
+                    delta.y = 0;
                     break;
                 default:
                     delta.x = 0;
                     delta.y = 0;
                 }
 
-                doShear(delta.x, delta.y)
+                doShear(delta.x, delta.y);
             }
             
-            if (this.isPerspective && !!this.isCorner) {
+            if (this.isPerspective) {
                 switch (this._getRectCornerNameByIndex(this.index)) {
                 case 'topLeft':
-                    doShearing(this.lastSx, this.lastSy, 'topCenter');
-                    doShearing(this.lastSx, this.lastSy, 'leftCenter');
+                    doShearing('topCenter');
+                    doShearing('leftCenter');
                     break;
                 case 'topRight':
-                    doShearing(this.lastSx, this.lastSy, 'topCenter');
-                    doShearing(this.lastSx, this.lastSy, 'rightCenter');
+                    doShearing('topCenter');
+                    doShearing('rightCenter');
                     break;
                 case 'bottomLeft':
-                    doShearing(this.lastSx, this.lastSy, 'bottomCenter');
-                    doShearing(this.lastSx, this.lastSy, 'leftCenter');
+                    doShearing('bottomCenter');
+                    doShearing('leftCenter');
                     break;
                 case 'bottomRight':
-                    doShearing(this.lastSx, this.lastSy, 'bottomCenter');
-                    doShearing(this.lastSx, this.lastSy, 'rightCenter');
+                    doShearing('bottomCenter');
+                    doShearing('rightCenter');
                     break;
                 default:
-                    doShearing(this.lastSx, this.lastSy);
+                    doShearing();
                     break;
                 }
             } else {
