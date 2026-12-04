@@ -165,6 +165,22 @@ class ScaleTool {
                     delta.x = -1;
                     delta.y = 0;
                     break;
+                case 'topLeft':
+                    delta.x = 1;
+                    delta.y = 1;
+                    break;
+                case 'topRight':
+                    delta.x = -1;
+                    delta.y = 1;
+                    break;
+                case 'bottomLeft':
+                    delta.x = 1;
+                    delta.y = -1;
+                    break;
+                case 'bottomRight':
+                    delta.x = -1;
+                    delta.y = -1;
+                    break;
                 default:
                     delta.x = 0;
                     delta.y = 0;
@@ -174,27 +190,7 @@ class ScaleTool {
             }
             
             if (this.isPerspective) {
-                switch (this._getRectCornerNameByIndex(this.index)) {
-                case 'topLeft':
-                    doShearing('topCenter');
-                    doShearing('leftCenter');
-                    break;
-                case 'topRight':
-                    doShearing('topCenter');
-                    doShearing('rightCenter');
-                    break;
-                case 'bottomLeft':
-                    doShearing('bottomCenter');
-                    doShearing('leftCenter');
-                    break;
-                case 'bottomRight':
-                    doShearing('bottomCenter');
-                    doShearing('rightCenter');
-                    break;
-                default:
-                    doShearing();
-                    break;
-                }
+                doShearing(this._getRectCornerNameByIndex(this.index));
             } else {
                 doShearing();
             }
