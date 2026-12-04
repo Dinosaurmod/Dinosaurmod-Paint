@@ -312,7 +312,7 @@ class Blobbiness {
                 for (let k = subpaths.length - 1; k >= 0; k--) {
                     const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2);
                     // Remove the ones that don't have a segMidpoint
-                    if (!segMidpoint || !('point' in segMidpoint)) {
+                    if (!segMidpoint || !segMidpoint.point) {
                         subpaths[k].remove();
                         subpaths.splice(k, 1);
                         continue;
@@ -354,7 +354,13 @@ class Blobbiness {
             // Remove the ones that are within the eraser stroke boundary, or are already part of new path.
             // This way subpaths only remain if they didn't get turned into a shape by subtract.
             for (let k = subpaths.length - 1; k >= 0; k--) {
-                const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2).point;
+                const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2);
+                // Remove the ones that don't have a segMidpoint
+                if (!segMidpoint || !segMidpoint.point) {
+                    subpaths[k].remove();
+                    subpaths.splice(k, 1);
+                    continue;
+                }
                 if (!!isInverted) {
                     if (!lastPath.contains(segMidpoint) || !newPath.contains(segMidpoint)) {
                         subpaths[k].remove();
