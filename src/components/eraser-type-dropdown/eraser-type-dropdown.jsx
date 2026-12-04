@@ -50,10 +50,20 @@ const ModeToolsComponent = props => (
         tipSize={.01}
         onOpen={props.onOpenDropdown}
         onOuterAction={props.onClickOutsideDropdown}
-    />
+    >
+        <span
+            className={styles.displayedEraserTypeName}
+        >
+            <DisplayEraserType
+                eraserType={props.eraserType ? 'Outside' : 'Inside'}
+                getEraserTypeName={props.getEraserTypeName}
+            />
+        </span>
+    </Dropdown>
 );
 
 ModeToolsComponent.propTypes = {
+    eraserType: PropTypes.bool.isRequired,
     componentRef: PropTypes.func.isRequired,
     getEraserTypeName: PropTypes.func.isRequired,
     onChoose: PropTypes.func.isRequired,

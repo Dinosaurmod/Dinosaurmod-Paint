@@ -61,6 +61,7 @@ class EraserTypeDropdown extends React.Component {
         return (
             <EraserTypeDropdownComponent
                 componentRef={this.setDropdown}
+                eraserType={this.props.isInvertedValue}
                 getEraserTypeName={this.getEraserTypeName}
                 onChoose={this.handleChoose}
                 onClickOutsideDropdown={this.handleClickOutsideDropdown}
