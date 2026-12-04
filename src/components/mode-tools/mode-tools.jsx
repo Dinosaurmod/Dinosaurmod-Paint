@@ -17,7 +17,6 @@ import { changeBitBrushSize } from '../../reducers/bit-brush-size';
 import { changeBitEraserSize } from '../../reducers/bit-eraser-size';
 import { setShapesFilled } from '../../reducers/fill-bitmap-shapes';
 import { setIsPerfectValue } from '../../reducers/isperfect';
-import { setIsInvertedValue } from '../../reducers/isinverted';
 import { setCornersToRound } from '../../reducers/corners-to-round';
 
 import FontDropdown from '../../containers/font-dropdown.jsx';
@@ -369,8 +368,6 @@ const ModeToolsComponent = props => {
                 const currentEraserValue = isBitmap(props.format) ? props.bitEraserSize : props.eraserValue;
                 const changeFunction = isBitmap(props.format) ? props.onBitEraserSliderChange : props.onEraserSliderChange;
 
-                const currentInvertedValue = props.isInvertedValue;
-                const changeFunctionInvertedChange = props.onInvertedChange;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
                         <InputGroup className={classNames(styles.modDashedBorder)}>
@@ -1052,7 +1049,6 @@ ModeToolsComponent.propTypes = {
     segValue: PropTypes.number,
     className: PropTypes.string,
     isPerfectValue: PropTypes.bool,
-    isInvertedValue: PropTypes.bool,
     clipboardItems: PropTypes.arrayOf(PropTypes.array),
     eraserValue: PropTypes.number,
     brushType: PropTypes.string,
@@ -1076,7 +1072,6 @@ ModeToolsComponent.propTypes = {
     onEraserSliderChange: PropTypes.func,
     onBrushChange: PropTypes.func,
     onPerfectChange: PropTypes.func,
-    onInvertedChange: PropTypes.func,
     onCornersToRoundChange: PropTypes.func,
     onFillShapes: PropTypes.func.isRequired,
     onFlipHorizontal: PropTypes.func.isRequired,
@@ -1123,7 +1118,6 @@ const mapStateToProps = state => ({
     eraserValue: state.scratchPaint.eraserMode.brushSize,
     brushType: state.scratchPaint.brushType,
     isPerfectValue: state.scratchPaint.isPerfectValue,
-    isInvertedValue: state.scratchPaint.isInvertedValue,
     roundedCornerValue: state.scratchPaint.roundedRectMode.roundedCornerSize,
     trianglePolyValue: state.scratchPaint.triangleMode.trianglePolyCount,
     trianglePointValue: state.scratchPaint.triangleMode.trianglePointCount,
@@ -1162,9 +1156,6 @@ const mapDispatchToProps = dispatch => ({
     },
     onPerfectChange: isPerfectValue => {
         dispatch(setIsPerfectValue(isPerfectValue));
-    },
-    onInvertedChange: isInvertedValue => {
-        dispatch(setIsInvertedValue(isInvertedValue));
     },
     onCornersToRoundChange: cornersToRound => {
         dispatch(setCornersToRound(cornersToRound));

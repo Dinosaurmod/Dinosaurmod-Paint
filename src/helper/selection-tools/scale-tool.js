@@ -146,18 +146,18 @@ class ScaleTool {
                 this.lastSy = 1;
             }
             
-            const doShearing = (rectCorner = null) => {
-                const delta = event.point.subtract(this.pivot);
+            const doShearing = (skx, sky, rectCorner = null) => {
+                /*const delta = event.point.subtract(this.pivot);
                 switch (rectCorner == null ? this._getRectCornerNameByIndex(this.index) : rectCorner) {
                 case 'topCenter':
-                    delta.x *= -1;
+                    delta.x = -1;
                     delta.y = 0;
                     break;
                 case 'bottomCenter':
                     delta.y = 0;
                     break;
                 case 'leftCenter':
-                    delta.y *= -1;
+                    delta.y = -1;
                     delta.x = 0;
                     break;
                 case 'rightCenter':
@@ -168,33 +168,63 @@ class ScaleTool {
                     delta.y = 0;
                 }
                 skx = delta.x;
-                sky = delta.y;
+                sky = delta.y;*/
+                let offcenterPosition;
+                switch (rectCorner == null ? this._getRectCornerNameByIndex(this.index) : rectCorner) {
+                case 'topCenter':
+                    offcenterPosition = this.itemGroup.position.add(
+                        new paper.Point(0, skewBounds.height / 2)
+                    );
+                    break;
+                case 'bottomCenter':
+                    offcenterPosition = this.itemGroup.position.subtract(
+                        new paper.Point(0, skewBounds.height / 2)
+                    );
+                    break;
+                case 'leftCenter':
+                    offcenterPosition = this.itemGroup.position.add(
+                        new paper.Point(skewBounds.width / 2, 0)
+                    );
+                    break;
+                case 'rightCenter':
+                    offcenterPosition = this.itemGroup.position.subtract(
+                        new paper.Point(skewBounds.width / 2, 0)
+                    );
+                    break;
+                default: 
+                    offcenterPosition = this.itemGroup.position;
+                    break;
+                }
 
-                this.skewCenter = true;
-                doShear(skx, sky);
-                this.skewCenter = event.modifiers.alt;
+                const shearX = (skx / skewBounds.height);
+                const shearY = (sky / skewBounds.width);
+
+                this.itemGroup.shear(shearX, shearY, offcenterPosition);
+                if (this.selectionAnchor) {
+                    this.selectionAnchor.shear(-shearX, -shearY);
+                }
             }
             
             if (this.isPerspective) {
                 switch (this._getRectCornerNameByIndex(this.index)) {
                 case 'topLeft':
-                    doShearing('topCenter');
-                    doShearing('leftCenter');
+                    doShearing(this.lastSx, this.lastSy, 'topCenter');
+                    doShearing(this.lastSx, this.lastSy, 'leftCenter');
                     break;
                 case 'topRight':
-                    doShearing('topCenter');
-                    doShearing('rightCenter');
+                    doShearing(this.lastSx, this.lastSy, 'topCenter');
+                    doShearing(this.lastSx, this.lastSy, 'rightCenter');
                     break;
                 case 'bottomLeft':
-                    doShearing('bottomCenter');
-                    doShearing('leftCenter');
+                    doShearing(this.lastSx, this.lastSy, 'bottomCenter');
+                    doShearing(this.lastSx, this.lastSy, 'leftCenter');
                     break;
                 case 'bottomRight':
-                    doShearing('bottomCenter');
-                    doShearing('rightCenter');
+                    doShearing(this.lastSx, this.lastSy, 'bottomCenter');
+                    doShearing(this.lastSx, this.lastSy, 'rightCenter');
                     break;
                 default:
-                    doShearing();
+                    doShearing(this.lastSx, this.lastSy);
                     break;
                 }
             } else {
