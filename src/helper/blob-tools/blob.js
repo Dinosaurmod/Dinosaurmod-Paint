@@ -312,7 +312,7 @@ class Blobbiness {
                 for (let k = subpaths.length - 1; k >= 0; k--) {
                     const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2);
                     // Remove the ones that don't have a segMidpoint
-                    if (!'point' in segMidpoint) {
+                    if (!segMidpoint || !('point' in segMidpoint)) {
                         subpaths[k].remove();
                         subpaths.splice(k, 1);
                         continue;
