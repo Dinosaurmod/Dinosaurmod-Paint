@@ -310,6 +310,11 @@ class Blobbiness {
 
                 // Remove the ones that are within/outside the eraser stroke boundary
                 for (let k = subpaths.length - 1; k >= 0; k--) {
+                    if (!subpaths[k].getLocationAt) {
+                        subpaths[k].remove();
+                        subpaths.splice(k, 1);
+                        continue;
+                    }
                     const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2);
                     // Remove the ones that don't have a segMidpoint
                     if (!segMidpoint || !segMidpoint.point) {
@@ -354,6 +359,11 @@ class Blobbiness {
             // Remove the ones that are within the eraser stroke boundary, or are already part of new path.
             // This way subpaths only remain if they didn't get turned into a shape by subtract.
             for (let k = subpaths.length - 1; k >= 0; k--) {
+                if (!subpaths[k].getLocationAt) {
+                    subpaths[k].remove();
+                    subpaths.splice(k, 1);
+                    continue;
+                }
                 const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2);
                 // Remove the ones that don't have a segMidpoint
                 if (!segMidpoint || !segMidpoint.point) {
@@ -362,12 +372,12 @@ class Blobbiness {
                     continue;
                 }
                 if (!!isInverted) {
-                    if (!lastPath.contains(segMidpoint) || !newPath.contains(segMidpoint)) {
+                    if (!lastPath.contains(segMidpoint.point) || !newPath.contains(segMidpoint.point)) {
                         subpaths[k].remove();
                         subpaths.splice(k, 1);
                     }
                 } else {
-                    if (lastPath.contains(segMidpoint) || newPath.contains(segMidpoint)) {
+                    if (lastPath.contains(segMidpoint.point) || newPath.contains(segMidpoint.point)) {
                         subpaths[k].remove();
                         subpaths.splice(k, 1);
                     }
