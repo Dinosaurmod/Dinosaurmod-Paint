@@ -394,7 +394,7 @@ const ModeToolsComponent = props => {
                         </InputGroup>
                         {new URLSearchParams(location.search).has('livetests') && props.mode !== Modes.BIT_ERASER && (
                             <InputGroup className={classNames(styles.modDashedBorder)}>
-                                <Label text={"   " + "Type"}>
+                                <Label text={"Type"}>
                                     <EraserTypeDropdown
                                         onUpdateImage={props.onUpdateImage}
                                     />

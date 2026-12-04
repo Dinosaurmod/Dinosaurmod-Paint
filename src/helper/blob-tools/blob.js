@@ -258,18 +258,26 @@ class Blobbiness {
     mergeEraser(lastPath, isInverted) {
         const blob = this;
 
-        function canMerge (lP, it) {
-            return blob.isMergeable(lP, it) &&
-                // Boolean operations will produce incorrect results if directly applied to compound path children,
-                // so exclude those. Their parents are also selected so boolean operations will apply to them.
-                !isCompoundPathChild(it);
+        function canMerge (lP, it, ii) {
+            if (!ii) {
+                return blob.isMergeable(lP, it) &&
+                    // Boolean operations will produce incorrect results if directly applied to compound path children,
+                    // so exclude those. Their parents are also selected so boolean operations will apply to them.
+                    && blob.touches(lastPath, item)
+                    && !isCompoundPathChild(it);
+            } else {
+                return blob.isMergeable(lP, it) &&
+                    // Boolean operations will produce incorrect results if directly applied to compound path children,
+                    // so exclude those. Their parents are also selected so boolean operations will apply to them.
+                    !isCompoundPathChild(it);
+            }
         };
 
         // Get all path items to merge with
         // If there are selected items, try to erase from amongst those.
         let items = getItems({
             match: function (item) {
-                return item.selected && canMerge(lastPath, item) && blob.touches(lastPath, item);
+                return item.selected && canMerge(lastPath, item, !!isInverted);
             },
             class: paper.PathItem
         });
@@ -279,7 +287,7 @@ class Blobbiness {
             clearSelection(this.clearSelectedItems);
             items = getItems({
                 match: function (item) {
-                    return canMerge(lastPath, item);
+                    return canMerge(lastPath, item, !!isInverted);
                 },
                 class: paper.PathItem
             });
