@@ -263,8 +263,8 @@ class Blobbiness {
                 return blob.isMergeable(lP, it) &&
                     // Boolean operations will produce incorrect results if directly applied to compound path children,
                     // so exclude those. Their parents are also selected so boolean operations will apply to them.
-                    && blob.touches(lastPath, item)
-                    && !isCompoundPathChild(it);
+                    blob.touches(lastPath, item) &&
+                    !isCompoundPathChild(it);
             } else {
                 return blob.isMergeable(lP, it) &&
                     // Boolean operations will produce incorrect results if directly applied to compound path children,
