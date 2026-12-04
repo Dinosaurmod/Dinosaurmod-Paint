@@ -170,7 +170,9 @@ class ScaleTool {
                 skx = delta.x;
                 sky = delta.y;
 
+                this.skewCenter = true;
                 doShear(skx, sky);
+                this.skewCenter = event.modifiers.alt;
             }
             
             if (this.isPerspective) {
