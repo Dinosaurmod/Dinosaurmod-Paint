@@ -397,7 +397,7 @@ const ModeToolsComponent = props => {
                             range
                             small
                             checked={!!currentInvertedValue}
-                            onChange={(e) => changeFunctionInvertedChange(e.target.checked)}
+                            onChange={(value) => changeFunctionInvertedChange(value)}
                             style={{transform: "translate(-40%, 0%)"}}
                         />
                         </Label>)}
