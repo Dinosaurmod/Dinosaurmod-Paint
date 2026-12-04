@@ -21,6 +21,7 @@ import { setIsInvertedValue } from '../../reducers/isinverted';
 import { setCornersToRound } from '../../reducers/corners-to-round';
 
 import FontDropdown from '../../containers/font-dropdown.jsx';
+import EraserTypeDropdown from '../../containers/eraser-type-dropdown.jsx';
 import LiveInputHOC from '../forms/live-input-hoc.jsx';
 import LiveBoolInputHOC from '../forms/live-bool-input-hoc.jsx';
 import Label from '../forms/label.jsx';
@@ -208,9 +209,6 @@ const ModeToolsComponent = props => {
         if (props.isPerfectValue !== false) {
             props.onPerfectChange(false);
         }
-        if (props.isInvertedValue !== false) {
-            props.onInvertedChange(false);
-        }
     }, []);
 
     const [icon1, setIcon1] = useState(topLeftRoundedIcon);
@@ -375,32 +373,34 @@ const ModeToolsComponent = props => {
                 const changeFunctionInvertedChange = props.onInvertedChange;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
-                        <div>
-                            <img
-                                alt={props.intl.formatMessage(messages.eraserSize)}
-                                className={styles.modeToolsIcon}
-                                draggable={false}
-                                src={currentIcon}
+                        <InputGroup className={classNames(styles.modDashedBorder)}>
+                            <div>
+                                <img
+                                    alt={props.intl.formatMessage(messages.eraserSize)}
+                                    className={styles.modeToolsIcon}
+                                    draggable={false}
+                                    src={currentIcon}
+                                />
+                            </div>
+                            <LiveInput
+                                range
+                                small
+                                max={MAX_STROKE_WIDTH}
+                                min="1"
+                                type="number"
+                                value={currentEraserValue}
+                                onSubmit={changeFunction}
                             />
-                        </div>
-                        <LiveInput
-                            range
-                            small
-                            max={MAX_STROKE_WIDTH}
-                            min="1"
-                            type="number"
-                            value={currentEraserValue}
-                            onSubmit={changeFunction}
-                        />
-                        {new URLSearchParams(location.search).has('livetests') && props.mode !== Modes.BIT_ERASER && (<Label text={"   " + "Inverted"}>
-                        <LiveBooleanInput
-                            range
-                            small
-                            checked={!!currentInvertedValue}
-                            onChange={(value) => changeFunctionInvertedChange(value)}
-                            style={{transform: "translate(-40%, 0%)"}}
-                        />
-                        </Label>)}
+                        </InputGroup>
+                        {new URLSearchParams(location.search).has('livetests') && props.mode !== Modes.BIT_ERASER && (
+                            <InputGroup className={classNames(styles.modDashedBorder)}>
+                                <Label text={"   " + "Type"}>
+                                    <EraserTypeDropdown
+                                        onUpdateImage={props.onUpdateImage}
+                                    />
+                                </Label>
+                            </InputGroup>
+                        )}
                     </div>
                 );
             }
