@@ -72,7 +72,7 @@ class EraserTypeDropdown extends React.Component {
     }
 }
 
-FontDropdown.propTypes = {
+EraserTypeDropdown.propTypes = {
     onInvertedChange: PropTypes.func.isRequired,
     isInvertedValue: PropTypes.bool,
     onUpdateImage: PropTypes.func.isRequired
