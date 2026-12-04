@@ -260,7 +260,6 @@ class Blobbiness {
 
         function canMerge (lP, it) {
             return blob.isMergeable(lP, it) &&
-                blob.touches(lP, it) &&
                 // Boolean operations will produce incorrect results if directly applied to compound path children,
                 // so exclude those. Their parents are also selected so boolean operations will apply to them.
                 !isCompoundPathChild(it);
@@ -270,7 +269,7 @@ class Blobbiness {
         // If there are selected items, try to erase from amongst those.
         let items = getItems({
             match: function (item) {
-                return item.selected && canMerge(lastPath, item);
+                return item.selected && canMerge(lastPath, item) && blob.touches(lastPath, item);
             },
             class: paper.PathItem
         });
