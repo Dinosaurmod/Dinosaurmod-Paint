@@ -6,7 +6,6 @@ import {FormattedMessage} from 'react-intl';
 import Button from '../button/button.jsx';
 import Dropdown from '../dropdown/dropdown.jsx';
 import InputGroup from '../input-group/input-group.jsx';
-import EraserTypes from '../lib/eraser-types';
 import styles from './eraser-type-dropdown.css';
 
 const DisplayEraserType = ({eraserType, getEraserTypeName}) => (
