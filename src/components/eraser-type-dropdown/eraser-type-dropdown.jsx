@@ -55,7 +55,6 @@ const ModeToolsComponent = props => (
 
 ModeToolsComponent.propTypes = {
     componentRef: PropTypes.func.isRequired,
-    eraserType: PropTypes.string,
     getEraserTypeName: PropTypes.func.isRequired,
     onChoose: PropTypes.func.isRequired,
     onClickOutsideDropdown: PropTypes.func,

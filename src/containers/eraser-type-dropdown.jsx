@@ -61,7 +61,6 @@ class EraserTypeDropdown extends React.Component {
         return (
             <EraserTypeDropdownComponent
                 componentRef={this.setDropdown}
-                eraserType={this.props.isInvertedValue}
                 getEraserTypeName={this.getEraserTypeName}
                 onChoose={this.handleChoose}
                 onClickOutsideDropdown={this.handleClickOutsideDropdown}
@@ -80,7 +79,7 @@ FontDropdown.propTypes = {
 };
 
 const mapStateToProps = state => ({
-    isInvertedValue: state.scratchPaint.isInvertedValue,
+    isInvertedValue: state.scratchPaint.isInvertedValue
 });
 const mapDispatchToProps = dispatch => ({
     onInvertedChange: isInvertedValue => {
