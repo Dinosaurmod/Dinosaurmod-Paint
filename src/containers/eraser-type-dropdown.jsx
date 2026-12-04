@@ -5,8 +5,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import EraserTypeDropdownComponent from '../components/eraser-type-dropdown/eraser-type-dropdown.jsx';
-import { setIsInvertedValue } from '../../reducers/isinverted';
-import confirmStyles from './confirmation.css';
+import { setIsInvertedValue } from '../reducers/isinverted';
 
 class EraserTypeDropdown extends React.Component {
     constructor (props) {
