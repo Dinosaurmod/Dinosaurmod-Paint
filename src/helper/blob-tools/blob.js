@@ -310,19 +310,20 @@ class Blobbiness {
 
                 // Remove the ones that are within/outside the eraser stroke boundary
                 for (let k = subpaths.length - 1; k >= 0; k--) {
-                    const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2).point;
+                    const segMidpoint = subpaths[k].getLocationAt(subpaths[k].length / 2);
                     // Remove the ones that don't have a segMidpoint
-                    if (!segMidpoint) {
+                    if (!'point' in segMidpoint) {
                         subpaths[k].remove();
                         subpaths.splice(k, 1);
+                        continue;
                     }
                     if (!!isInverted) {
-                        if (!lastPath.contains(segMidpoint)) {
+                        if (!lastPath.contains(segMidpoint.point)) {
                             subpaths[k].remove();
                             subpaths.splice(k, 1);
                         }
                     } else {
-                        if (lastPath.contains(segMidpoint)) {
+                        if (lastPath.contains(segMidpoint.point)) {
                             subpaths[k].remove();
                             subpaths.splice(k, 1);
                         }
