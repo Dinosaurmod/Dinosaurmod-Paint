@@ -18,6 +18,7 @@ import { changeBitEraserSize } from '../../reducers/bit-eraser-size';
 import { setShapesFilled } from '../../reducers/fill-bitmap-shapes';
 import { setIsPerfectValue } from '../../reducers/isperfect';
 import { setCornersToRound } from '../../reducers/corners-to-round';
+import { setTextAlignment } from '../../reducers/text-alignment';
 
 import FontDropdown from '../../containers/font-dropdown.jsx';
 import EraserTypeDropdown from '../../containers/eraser-type-dropdown.jsx';
@@ -201,6 +202,11 @@ const ModeToolsComponent = props => {
             defaultMessage: 'Rounded',
             description: 'A Label.',
             id: 'paint.modeTools.rounded'
+        },
+        eraserType: {
+            defaultMessage: 'Remove:',
+            description: 'Label to make the dropdown next to it clear of what it does',
+            id: 'paint.modeTools.eraserType'
         }
     });
 
@@ -391,7 +397,7 @@ const ModeToolsComponent = props => {
                         </InputGroup>
                         {props.mode !== Modes.BIT_ERASER && (
                             <InputGroup className={classNames(styles.modDashedBorder)}>
-                                <Label text={"Type"}>
+                                <Label text={props.intl.formatMessage(messages.eraserType)}>
                                     <EraserTypeDropdown
                                         onUpdateImage={props.onUpdateImage}
                                     />
@@ -1085,9 +1091,9 @@ ModeToolsComponent.propTypes = {
 
     onInvertSelected: PropTypes.func.isRequired,
 
-    onTextAlignLeft: PropTypes.func.isRequired,
-    onTextAlignRight: PropTypes.func.isRequired,
-    onTextAlignCenter: PropTypes.func.isRequired,
+    onTextAlignLeft: PropTypes.func,
+    onTextAlignRight: PropTypes.func,
+    onTextAlignCenter: PropTypes.func,
     textAlignmentProp: PropTypes.string.isRequired,
 
     onTextVectorize: PropTypes.func.isRequired,
@@ -1165,6 +1171,15 @@ const mapDispatchToProps = dispatch => ({
     },
     onOutlineShapes: () => {
         dispatch(setShapesFilled(false));
+    },
+    onTextAlignLeft: () => {
+        dispatch(setTextAlignment("left"));
+    },
+    onTextAlignRight: () => {
+        dispatch(setTextAlignment("right"));
+    },
+    onTextAlignCenter: () => {
+        dispatch(setTextAlignment("center"));
     }
 });
 

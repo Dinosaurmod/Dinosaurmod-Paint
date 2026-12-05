@@ -16,10 +16,6 @@ const getTextColor = text => {
     return firstStop.color;
 };
 
-const textAlignment = {
-    value: "left"
-}
-
 const otherTextState = {
     isItalic: {
         value: false
@@ -58,11 +54,11 @@ class TextTool extends paper.Tool {
         return otherTextState.isBold.value;
     }
 
-    static set textAlignment (value) {
-        textAlignment.value = value;
+    static set textAlignment (changeAlignment, value) {
+        changeAlignment(value);
     }
     static get textAlignment () {
-        return textAlignment.value;
+        return this.alignment;
     }
 
     static get TOLERANCE () {
@@ -93,10 +89,11 @@ class TextTool extends paper.Tool {
      * @param {!function} onUpdateImage A callback to call when the image visibly changes
      * @param {!function} setTextEditTarget Call to set text editing target whenever text editing is active
      * @param {!function} changeFont Call to change the font in the dropdown
+     * @param {!function} changeAlignment Call to change the current text alignment
      * @param {?boolean} isBitmap True if text should be rasterized once it's deselected
      */
     constructor (textAreaElement, setSelectedItems, clearSelectedItems, setCursor, onUpdateImage, setTextEditTarget,
-        changeFont, isBitmap) {
+        changeFont, changeAlignment, isBitmap) {
         super();
         this.element = textAreaElement;
         this.setSelectedItems = setSelectedItems;
@@ -104,6 +101,7 @@ class TextTool extends paper.Tool {
         this.onUpdateImage = onUpdateImage;
         this.setTextEditTarget = setTextEditTarget;
         this.changeFont = changeFont;
+        this.changeAlignment = changeAlignment;
         const paintMode = isBitmap ? Modes.BIT_TEXT : Modes.TEXT;
         this.boundingBoxTool = new BoundingBoxTool(
             paintMode,
@@ -189,6 +187,13 @@ class TextTool extends paper.Tool {
         this.element.style.fontFamily = font;
         this.setSelectedItems();
     }
+    setAlignment (alignment) {
+        this.alignment = alignment;
+        if (this.textBox) {
+            this.textBox.justification = alignment;
+        }
+        this.setSelectedItems();
+    }
     // Allow other tools to cancel text edit mode
     onTextEditCancelled () {
         if (this.mode !== TextTool.TEXT_EDIT_MODE) {
@@ -265,15 +270,16 @@ class TextTool extends paper.Tool {
         // Move the transform origin down to the text baseline to match paper
         let existingTransform = this.element.style.transform || '';
         existingTransform = existingTransform.replace(/matrix\([^)]+\)\s*/g, '');
-        
+
         this.element.style.transformOrigin = `${-this.textBox.internalBounds.x}px ${-this.textBox.internalBounds.y}px`;
 
         // Start by translating the element up so that its (0, 0) is now at the text baseline, like in paper
         calculated.translate(this.textBox.internalBounds.x, this.textBox.internalBounds.y);
         calculated.append(viewMtx);
         calculated.append(textBoxMtx);
-        let newMatrixTransform = `matrix(${calculated.a}, ${calculated.b}, ${calculated.c}, ${calculated.d}, ${calculated.tx}, ${calculated.ty})`;
-
+        let newMatrixTransform = `matrix(${calculated.a}, ${calculated.b}, ${calculated.c}, ${calculated.d},
+             ${calculated.tx}, ${calculated.ty})`;
+            
         this.element.style.transform = existingTransform + ' ' + newMatrixTransform;
 
         this.updateTextElementStyle();
@@ -420,15 +426,18 @@ class TextTool extends paper.Tool {
         // Prevent line from wrapping
         this.element.style.width = `${this.textBox.internalBounds.width + 1}px`;
         this.element.style.height = `${this.textBox.internalBounds.height}px`;
+        this.element.style.textAlign = "left";
+
         // The transform origin needs to be updated in RTL because this.textBox.internalBounds.x
         // changes as you type
-        if (TextTool.textAlignment === "right") {
+        if (this.alignment === "right") {
+            this.element.style.textAlign = "right";
             this.element.style.transformOrigin =
                 `${-this.textBox.internalBounds.x}px ${-this.textBox.internalBounds.y}px`;
         }
-        if (TextTool.textAlignment === "center") {
-            this.element.style.transformOrigin =
-                `${-this.textBox.internalBounds.x / 2}px ${-this.textBox.internalBounds.y}px`;
+        if (this.alignment === "center") {  
+            this.element.style.textAlign = "center";
+            this.element.style.transformOrigin = `center ${-this.textBox.internalBounds.y}px`;
         }
         this.updateTextElementStyle();
     }
@@ -453,8 +462,8 @@ class TextTool extends paper.Tool {
         if (this.font !== this.textBox.font) {
             this.changeFont(this.textBox.font);
         }
-        if (TextTool.textAlignment !== this.textBox.justification) {
-            this.textBox.justification = 'center';
+        if (this.alignment !== this.textBox.justification) {
+            this.changeAlignment(this.textBox.justification);
         }
         this.element.style.fontSize = `${this.textBox.fontSize}px`;
         this.element.style.lineHeight = this.textBox.leading / this.textBox.fontSize;
@@ -466,15 +475,8 @@ class TextTool extends paper.Tool {
         this.element.value = textBox.content ? textBox.content : '';
         this.calculateMatrix(paper.view.matrix);
 
-        if (TextTool.textAlignment === "right") {
-            // make both the textbox and the textarea element grow to the left
-            this.textBox.justification = 'right';
-        } else if (TextTool.textAlignment === "center") {
-            this.textBox.justification = 'center';
-        } else {
-            this.textBox.justification = 'left';
-        }
         this.updateTextElementStyle();
+        this.textBox.justification = this.alignment;
 
         this.element.focus({preventScroll: true});
         this.eventListener = this.handleTextInput.bind(this);

@@ -16,12 +16,13 @@ import fillModeReducer from './fill-mode';
 import fontReducer from './font';
 import formatReducer from './format';
 import hoverReducer from './hover';
-import isPerfectValueReducer from './isperfect';
 import isInvertedValueReducer from './isinverted';
+import isPerfectValueReducer from './isperfect';
 import cornersToRoundReducer from './corners-to-round';
 import layoutReducer from './layout';
 import modalsReducer from './modals';
 import selectedItemReducer from './selected-items';
+import textAlignmentReducer from './text-alignment';
 import textEditTargetReducer from './text-edit-target';
 import themeReducer from './theme';
 import viewBoundsReducer from './view-bounds';
@@ -46,11 +47,12 @@ export default combineReducers({
     font: fontReducer,
     format: formatReducer,
     hoveredItemId: hoverReducer,
-    isPerfectValue: isPerfectValueReducer,
     isInvertedValue: isInvertedValueReducer,
+    isPerfectValue: isPerfectValueReducer,
     layout: layoutReducer,
     modals: modalsReducer,
     selectedItems: selectedItemReducer,
+    textAlignment: textAlignmentReducer,
     textEditTarget: textEditTargetReducer,
     theme: themeReducer,
     undo: undoReducer,

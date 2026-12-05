@@ -303,15 +303,6 @@ class ModeTools extends React.Component {
         }
     }
 
-    handleTextAlignLeft () {
-        TextTool.textAlignment = "left";
-    }
-    handleTextAlignCenter () {
-        TextTool.textAlignment = "center";
-    }
-    handleTextAlignRight () {
-        TextTool.textAlignment = "right";
-    }
     handleGetTextAlignment () {
         return TextTool.textAlignment;
     }
@@ -579,10 +570,6 @@ class ModeTools extends React.Component {
                 onBevelLineJoin={this.handleBevelLineJoin}
 
                 onInvertSelected={this.handleInvertSelected}
-
-                onTextAlignLeft={this.handleTextAlignLeft}
-                onTextAlignRight={this.handleTextAlignRight}
-                onTextAlignCenter={this.handleTextAlignCenter}
 
                 textAlignmentProp={this.handleGetTextAlignment()}
 
