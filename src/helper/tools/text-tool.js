@@ -54,9 +54,6 @@ class TextTool extends paper.Tool {
         return otherTextState.isBold.value;
     }
 
-    static set textAlignment (changeAlignment, value) {
-        changeAlignment(value);
-    }
     static get textAlignment () {
         return this.alignment;
     }
