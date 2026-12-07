@@ -18,53 +18,44 @@ class PanTool extends paper.Tool {
         this.onMouseUp = this.handleMouseUp;
 
         this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        this.isApple = /i(Phone|Pad|Pod)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
         this.startPoint = null;
         this.active = false;
     }
 
     handleMouseDown(event) {
-        if (this.isMobile && !this.isApple) {
+        if (this.isMobile) {
             if (!event.event.changedTouches[0]) return;
             this.startPoint = event.point;
             this.active = true;
         } else {
-            if (!this.isApple) {
-                if (event.event.button > 0) return; // only first mouse button
-            }
+            if (event.event.button > 0) return; // only first mouse button
             this.setCursor(Cursors.GRABBING);
             this.active = true;
         }
     }
 
     handleMouseDrag(event) {
-        if (this.isMobile && !this.isApple) {
+        if (this.isMobile) {
             if (!this.active) return;
             const delta = event.point.subtract(this.startPoint);
             paper.view.translate(delta);
         } else {
-            if (!this.isApple) {
-                if (event.event.button > 0 || !this.active) return; // only first mouse button
-            } else {
-                if (!this.active) return;
-            }
+            if (event.event.button > 0 || !this.active) return; // only first mouse button
             
             paper.view.translate(new paper.Point(event.event.movementX, event.event.movementY).divide(paper.view.zoom));
         }
     }
 
     handleMouseUp(event) {
-        if (this.isMobile && !this.isApple) {
+        if (this.isMobile) {
             // Deactivate once no fingers remain on the screen
             if (!event.event.changedTouches[0]) {
                 this.active = false;
                 this.startPoint = null;
             }
         } else {
-            if (!this.isApple) {
-                if (event.event.button > 0) return; // only first mouse button
-            }
+            if (event.event.button > 0) return; // only first mouse button
             this.setCursor(Cursors.GRAB);
             this.active = false;
         }
