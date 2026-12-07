@@ -46,11 +46,9 @@ class ModeTools extends React.Component {
             'handleTextAlignLeft',
             'handleTextAlignRight',
             'handleTextAlignCenter',
-            'handleGetTextAlignment',
             'handleTextItalic',
             'handleTextUnderline',
-            'handleGetTextItalic',
-            'handleGetTextUnderline',
+            'handleTextBold',
             'extractFontURL',
             'convertText2Path',
             'handleTextVectorize',
@@ -303,8 +301,14 @@ class ModeTools extends React.Component {
         }
     }
 
-    handleGetTextAlignment () {
-        return TextTool.textAlignment;
+    handleTextAlignLeft () {
+        TextTool.textAlignment = "left";
+    }
+    handleTextAlignCenter () {
+        TextTool.textAlignment = "center";
+    }
+    handleTextAlignRight () {
+        TextTool.textAlignment = "right";
     }
 
     handleTextItalic () {
@@ -315,16 +319,6 @@ class ModeTools extends React.Component {
     }
     handleTextBold () {
         TextTool.isBold = (!TextTool.isBold)
-    }
-
-    handleGetTextItalic () {
-        return !!TextTool.isItalic
-    }
-    handleGetTextUnderline () {
-        return !!TextTool.isUnderlined
-    }
-    handleGetTextBold () {
-        return !!TextTool.isBold
     }
 
     /*
@@ -571,7 +565,11 @@ class ModeTools extends React.Component {
 
                 onInvertSelected={this.handleInvertSelected}
 
-                textAlignmentProp={this.handleGetTextAlignment()}
+                onTextAlignLeft={this.handleTextAlignLeft}
+                onTextAlignRight={this.handleTextAlignRight}
+                onTextAlignCenter={this.handleTextAlignCenter}
+
+                textAlignmentProp={() => TextTool.textAlignment}
 
                 onTextVectorize={this.handleTextVectorize}
 
@@ -579,9 +577,9 @@ class ModeTools extends React.Component {
                 onTextUnderline={this.handleTextUnderline}
                 onTextBold={this.handleTextBold}
 
-                isTextItalic={this.handleGetTextItalic()}
-                isTextUnderline={this.handleGetTextUnderline()}
-                isTextBold={this.handleGetTextBold()}
+                isTextItalic={() => !!TextTool.isItalic}
+                isTextUnderline={() => !!TextTool.isUnderlined}
+                isTextBold={() => !!TextTool.isBold}
 
                 onMergeShape={this.handleMergeShape}
                 onMaskShape={this.handleMaskShape}

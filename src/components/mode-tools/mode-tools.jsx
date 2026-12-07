@@ -18,7 +18,6 @@ import { changeBitEraserSize } from '../../reducers/bit-eraser-size';
 import { setShapesFilled } from '../../reducers/fill-bitmap-shapes';
 import { setIsPerfectValue } from '../../reducers/isperfect';
 import { setCornersToRound } from '../../reducers/corners-to-round';
-import { setTextAlignment } from '../../reducers/text-alignment';
 
 import FontDropdown from '../../containers/font-dropdown.jsx';
 import EraserTypeDropdown from '../../containers/eraser-type-dropdown.jsx';
@@ -901,21 +900,21 @@ const ModeToolsComponent = props => {
                             imgSrc={alignLeftIcon}
                             title={'Left Align'}
                             onClick={() => {props.onTextAlignLeft(); updateUI()}}
-                            highlighted={props.textAlignmentProp === "left"}
+                            highlighted={props.textAlignmentProp() === "left"}
                         />
                         <LabeledIconButton
                             hideLabel
                             imgSrc={alignCenterIcon}
                             title={'Center Align'}
                             onClick={() => {props.onTextAlignCenter(); updateUI()}}
-                            highlighted={props.textAlignmentProp === "center"}
+                            highlighted={props.textAlignmentProp() === "center"}
                         />
                         <LabeledIconButton
                             hideLabel
                             imgSrc={alignRightIcon}
                             title={'Right Align'}
                             onClick={() => {props.onTextAlignRight(); updateUI()}}
-                            highlighted={props.textAlignmentProp === "right"}
+                            highlighted={props.textAlignmentProp() === "right"}
                         />
                     </InputGroup>
                     <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
@@ -923,7 +922,7 @@ const ModeToolsComponent = props => {
                             imgSrc={italicIcon}
                             title={'Italic'}
                             onClick={() => {props.onTextItalic(); updateUI()}}
-                            highlighted={props.isTextItalic}
+                            highlighted={props.isTextItalic()}
                         />
                         {/*<LabeledIconButton
                             imgSrc={underlineIcon}
@@ -933,7 +932,7 @@ const ModeToolsComponent = props => {
                             imgSrc={boldIcon}
                             title={'Bold'}
                             onClick={() => {props.onTextBold(); updateUI()}}
-                            highlighted={props.isTextBold}
+                            highlighted={props.isTextBold()}
                         />
                     </InputGroup>
                     {!isBitmap(props.format) && (<InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
@@ -1091,10 +1090,10 @@ ModeToolsComponent.propTypes = {
 
     onInvertSelected: PropTypes.func.isRequired,
 
-    onTextAlignLeft: PropTypes.func,
-    onTextAlignRight: PropTypes.func,
-    onTextAlignCenter: PropTypes.func,
-    textAlignmentProp: PropTypes.string.isRequired,
+    onTextAlignLeft: PropTypes.func.isRequired,
+    onTextAlignRight: PropTypes.func.isRequired,
+    onTextAlignCenter: PropTypes.func.isRequired,
+    textAlignmentProp: PropTypes.func.isRequired,
 
     onTextVectorize: PropTypes.func.isRequired,
 
@@ -1102,9 +1101,9 @@ ModeToolsComponent.propTypes = {
     onTextUnderline: PropTypes.func.isRequired,
     onTextBold: PropTypes.func.isRequired,
 
-    isTextItalic: PropTypes.bool.isRequired,
-    isTextUnderline: PropTypes.bool.isRequired,
-    isTextBold: PropTypes.bool.isRequired,
+    isTextItalic: PropTypes.func.isRequired,
+    isTextUnderline: PropTypes.func.isRequired,
+    isTextBold: PropTypes.func.isRequired,
 
     onMergeShape: PropTypes.func.isRequired,
     onMaskShape: PropTypes.func.isRequired,
@@ -1171,15 +1170,6 @@ const mapDispatchToProps = dispatch => ({
     },
     onOutlineShapes: () => {
         dispatch(setShapesFilled(false));
-    },
-    onTextAlignLeft: () => {
-        dispatch(setTextAlignment("left"));
-    },
-    onTextAlignRight: () => {
-        dispatch(setTextAlignment("right"));
-    },
-    onTextAlignCenter: () => {
-        dispatch(setTextAlignment("center"));
     }
 });
 

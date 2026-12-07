@@ -24,6 +24,7 @@ import modalsReducer from './modals';
 import selectedItemReducer from './selected-items';
 import textAlignmentReducer from './text-alignment';
 import textEditTargetReducer from './text-edit-target';
+import textStylesReducer from './text-styles';
 import themeReducer from './theme';
 import viewBoundsReducer from './view-bounds';
 import undoReducer from './undo';
@@ -54,6 +55,7 @@ export default combineReducers({
     selectedItems: selectedItemReducer,
     textAlignment: textAlignmentReducer,
     textEditTarget: textEditTargetReducer,
+    textStyles: textStylesReducer,
     theme: themeReducer,
     undo: undoReducer,
     viewBounds: viewBoundsReducer,

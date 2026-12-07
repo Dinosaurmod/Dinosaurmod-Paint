@@ -16,6 +16,10 @@ const getTextColor = text => {
     return firstStop.color;
 };
 
+const textAlignment = {
+    value: "left"
+}
+
 const otherTextState = {
     isItalic: {
         value: false
@@ -54,8 +58,11 @@ class TextTool extends paper.Tool {
         return otherTextState.isBold.value;
     }
 
+    static set textAlignment (value) {
+        textAlignment.value = value;
+    }
     static get textAlignment () {
-        return this.alignment;
+        return textAlignment.value;
     }
 
     static get TOLERANCE () {
@@ -86,11 +93,10 @@ class TextTool extends paper.Tool {
      * @param {!function} onUpdateImage A callback to call when the image visibly changes
      * @param {!function} setTextEditTarget Call to set text editing target whenever text editing is active
      * @param {!function} changeFont Call to change the font in the dropdown
-     * @param {!function} changeAlignment Call to change the current text alignment
      * @param {?boolean} isBitmap True if text should be rasterized once it's deselected
      */
     constructor (textAreaElement, setSelectedItems, clearSelectedItems, setCursor, onUpdateImage, setTextEditTarget,
-        changeFont, changeAlignment, isBitmap) {
+        changeFont, isBitmap) {
         super();
         this.element = textAreaElement;
         this.setSelectedItems = setSelectedItems;
@@ -98,7 +104,6 @@ class TextTool extends paper.Tool {
         this.onUpdateImage = onUpdateImage;
         this.setTextEditTarget = setTextEditTarget;
         this.changeFont = changeFont;
-        this.changeAlignment = changeAlignment;
         const paintMode = isBitmap ? Modes.BIT_TEXT : Modes.TEXT;
         this.boundingBoxTool = new BoundingBoxTool(
             paintMode,
@@ -182,13 +187,6 @@ class TextTool extends paper.Tool {
             }
         }
         this.element.style.fontFamily = font;
-        this.setSelectedItems();
-    }
-    setAlignment (alignment) {
-        this.alignment = alignment;
-        if (this.textBox) {
-            this.textBox.justification = alignment;
-        }
         this.setSelectedItems();
     }
     // Allow other tools to cancel text edit mode
@@ -427,12 +425,12 @@ class TextTool extends paper.Tool {
 
         // The transform origin needs to be updated in RTL because this.textBox.internalBounds.x
         // changes as you type
-        if (this.alignment === "right") {
+        if (TextTool.textAlignment === "right") {
             this.element.style.textAlign = "right";
             this.element.style.transformOrigin =
                 `${-this.textBox.internalBounds.x}px ${-this.textBox.internalBounds.y}px`;
         }
-        if (this.alignment === "center") {  
+        if (TextTool.textAlignment === "center") {
             this.element.style.textAlign = "center";
             this.element.style.transformOrigin = `center ${-this.textBox.internalBounds.y}px`;
         }
@@ -459,8 +457,8 @@ class TextTool extends paper.Tool {
         if (this.font !== this.textBox.font) {
             this.changeFont(this.textBox.font);
         }
-        if (this.alignment !== this.textBox.justification) {
-            this.changeAlignment(this.textBox.justification);
+        if (TextTool.textAlignment !== this.textBox.justification) {
+            this.textBox.justification = 'center';
         }
         this.element.style.fontSize = `${this.textBox.fontSize}px`;
         this.element.style.lineHeight = this.textBox.leading / this.textBox.fontSize;
@@ -472,8 +470,15 @@ class TextTool extends paper.Tool {
         this.element.value = textBox.content ? textBox.content : '';
         this.calculateMatrix(paper.view.matrix);
 
+        if (TextTool.textAlignment === "right") {
+            // make both the textbox and the textarea element grow to the left
+            this.textBox.justification = 'right';
+        } else if (TextTool.textAlignment === "center") {
+            this.textBox.justification = 'center';
+        } else {
+            this.textBox.justification = 'left';
+        }
         this.updateTextElementStyle();
-        this.textBox.justification = this.alignment;
 
         this.element.focus({preventScroll: true});
         this.eventListener = this.handleTextInput.bind(this);
