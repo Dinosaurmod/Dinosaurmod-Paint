@@ -544,6 +544,7 @@ class ModeTools extends React.Component {
                 onCutToClipboard={this.props.onCutToClipboard}
                 onCurvePoints={this.handleCurvePoints}
                 onDelete={this.handleDelete}
+                onDuplicate={this.props.onDuplicate}
                 onFlipHorizontal={this.handleFlipHorizontal}
                 onFlipVertical={this.handleFlipVertical}
                 onCenterSelection={this.handleCenterSelection}

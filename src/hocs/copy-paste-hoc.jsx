@@ -26,7 +26,8 @@ const CopyPasteHOC = function (WrappedComponent) {
             bindAll(this, [
                 'handleCopy',
                 'handleCut',
-                'handlePaste'
+                'handlePaste',
+                'handleDuplicate'
             ]);
         }
         handleCopy () {
@@ -126,6 +127,65 @@ const CopyPasteHOC = function (WrappedComponent) {
             this.props.setSelectedItems(this.props.format);
             this.props.onUpdateImage();
         }
+        // Basically just a combination of handleCopy and handlePaste, but without this.props.setClipboardItems
+        handleDuplicate () {
+            let selectedItems = [];
+            if (this.props.mode === Modes.RESHAPE) {
+                const leafItems = getSelectedLeafItems();
+                // Copy root of compound paths
+                for (const item of leafItems) {
+                    if (item.parent && item.parent instanceof paper.CompoundPath) {
+                        selectedItems.push(item.parent);
+                    } else {
+                        selectedItems.push(item);
+                    }
+                }
+            } else {
+                selectedItems = getSelectedRootItems();
+            }
+            if (selectedItems.length === 0) {
+                if (isBitmap(this.props.format)) {
+                    const raster = getTrimmedRaster(false /* shouldInsert */);
+                    if (!raster) return;
+                    selectedItems.push(raster);
+                } else {
+                    selectedItems = getAllRootItems();
+                }
+            }
+            const clipboardItems = [];
+            for (let i = 0; i < selectedItems.length; i++) {
+                const jsonItem = selectedItems[i].exportJSON({asString: false});
+                clipboardItems.push(jsonItem);
+            }
+
+            clearSelection(this.props.clearSelectedItems);
+
+            if (clipboardItems.length === 0) return;
+
+            let items = [];
+            for (let i = 0; i < clipboardItems.length; i++) {
+                const item = paper.Base.importJSON(clipboardItems[i]);
+                if (item) {
+                    items.push(item);
+                }
+            }
+            if (!items.length) return;
+            // If pasting a group or non-raster to bitmap, rasterize first
+            if (isBitmap(this.props.format) && !(items.length === 1 && items[0] instanceof paper.Raster)) {
+                const group = new paper.Group(items);
+                items = [group.rasterize()];
+                group.remove();
+            }
+            for (const item of items) {
+                const placedItem = paper.project.getActiveLayer().addChild(item);
+                placedItem.selected = true;
+                placedItem.position.x += 10 * this.props.pasteOffset;
+                placedItem.position.y += 10 * this.props.pasteOffset;
+            }
+            this.props.incrementPasteOffset();
+            this.props.setSelectedItems(this.props.format);
+            this.props.onUpdateImage();
+        }
         render () {
             const componentProps = omit(this.props, [
                 'clearSelectedItems',
@@ -141,6 +201,7 @@ const CopyPasteHOC = function (WrappedComponent) {
                     onCopyToClipboard={this.handleCopy}
                     onCutToClipboard={this.handleCut}
                     onPasteFromClipboard={this.handlePaste}
+                    onDuplicate={this.handleDuplicate}
                     {...componentProps}
                 />
             );

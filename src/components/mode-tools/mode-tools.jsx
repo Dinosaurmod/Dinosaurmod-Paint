@@ -39,6 +39,7 @@ import styles from './mode-tools.css';
 import copyIcon from './icons/copy.svg';
 import cutIcon from './icons/cut.svg';
 import pasteIcon from './icons/paste.svg';
+import duplicateIcon from './icons/duplicate.svg';
 import deleteIcon from './icons/delete.svg';
 import roundLine from './icons/round-line.svg';
 import squareLine from './icons/square-line.svg';
@@ -146,6 +147,11 @@ const ModeToolsComponent = props => {
             defaultMessage: 'Paste',
             description: 'Label for the paste button',
             id: 'paint.modeTools.paste'
+        },
+        duplicate: {
+            defaultMessage: 'Duplicate',
+            description: 'Label for the duplicate button',
+            id: 'paint.modeTools.duplicate'
         },
         delete: {
             defaultMessage: 'Delete',
@@ -815,6 +821,12 @@ const ModeToolsComponent = props => {
                             title={props.intl.formatMessage(messages.cut)}
                             onClick={props.onCutToClipboard}
                         />
+                        <LabeledIconButton
+                            hideLabel={hideLabel(props.intl.locale)}
+                            imgSrc={duplicateIcon}
+                            title={props.intl.formatMessage(messages.duplicate)}
+                            onClick={props.onDuplicate}
+                        />
                     </InputGroup>
                     <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
                         <LabeledIconButton
@@ -1074,6 +1086,7 @@ ModeToolsComponent.propTypes = {
     onCutToClipboard: PropTypes.func.isRequired,
     onCurvePoints: PropTypes.func.isRequired,
     onDelete: PropTypes.func.isRequired,
+    onDuplicate: PropTypes.func.isRequired,
     onEraserSliderChange: PropTypes.func,
     onBrushChange: PropTypes.func,
     onPerfectChange: PropTypes.func,
