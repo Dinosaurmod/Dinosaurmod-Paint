@@ -182,7 +182,6 @@ const CopyPasteHOC = function (WrappedComponent) {
                 placedItem.position.x += 10 * this.props.pasteOffset;
                 placedItem.position.y += 10 * this.props.pasteOffset;
             }
-            this.props.incrementPasteOffset();
             this.props.setSelectedItems(this.props.format);
             this.props.onUpdateImage();
         }
