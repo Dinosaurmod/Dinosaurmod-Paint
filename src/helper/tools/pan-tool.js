@@ -18,13 +18,15 @@ class PanTool extends paper.Tool {
         this.onMouseUp = this.handleMouseUp;
 
         this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        this.iOS = /iPad|iPhone|iPod/.test(navigator.platform) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // detect Mobile Apple devices even when "Request desktop site" is on
 
         this.startPoint = null;
         this.active = false;
     }
 
     handleMouseDown(event) {
-        if (this.isMobile) {
+        if (this.isMobile || this.iOS) {
             if (!event.event.changedTouches[0]) return;
             this.startPoint = event.point;
             this.active = true;
@@ -36,7 +38,7 @@ class PanTool extends paper.Tool {
     }
 
     handleMouseDrag(event) {
-        if (this.isMobile) {
+        if (this.isMobile || this.iOS) {
             if (!this.active) return;
             const delta = event.point.subtract(this.startPoint);
             paper.view.translate(delta);
@@ -48,7 +50,7 @@ class PanTool extends paper.Tool {
     }
 
     handleMouseUp(event) {
-        if (this.isMobile) {
+        if (this.isMobile || this.iOS) {
             // Deactivate once no fingers remain on the screen
             if (!event.event.changedTouches[0]) {
                 this.active = false;
