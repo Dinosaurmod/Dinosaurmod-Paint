@@ -17,16 +17,19 @@ class PanTool extends paper.Tool {
         this.onMouseDrag = this.handleMouseDrag;
         this.onMouseUp = this.handleMouseUp;
 
+        this.hasTouch = navigator.maxTouchPoints > 1;
+        this.smallPhysicalScreen = Math.min(window.screen.width, window.screen.height) < 800;
+
         this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         this.iOS = /iPad|iPhone|iPod/.test(navigator.platform) ||
-            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // detect Mobile Apple devices even when "Request desktop site" is on
+            (navigator.platform === 'MacIntel' && this.hasTouch); // detect Mobile Apple devices even when "Request desktop site" is on
 
         this.startPoint = null;
-        this.active = false; // "UNABLE TO COMMIT" - this is a test for when vscode.dev starts letting me commit again
+        this.active = false;
     }
 
     handleMouseDown(event) {
-        if (this.isMobile || this.iOS) {
+        if (this.isMobile || this.iOS || this.hasTouch && this.smallPhysicalScreen) {
             if (!event.event.changedTouches[0]) return;
             this.startPoint = event.point;
             this.active = true;
@@ -38,7 +41,7 @@ class PanTool extends paper.Tool {
     }
 
     handleMouseDrag(event) {
-        if (this.isMobile || this.iOS) {
+        if (this.isMobile || this.iOS || this.hasTouch && this.smallPhysicalScreen) {
             if (!this.active) return;
             const delta = event.point.subtract(this.startPoint);
             paper.view.translate(delta);
@@ -50,7 +53,7 @@ class PanTool extends paper.Tool {
     }
 
     handleMouseUp(event) {
-        if (this.isMobile || this.iOS) {
+        if (this.isMobile || this.iOS || this.hasTouch && this.smallPhysicalScreen) {
             // Deactivate once no fingers remain on the screen
             if (!event.event.changedTouches[0]) {
                 this.active = false;

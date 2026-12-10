@@ -111,7 +111,7 @@ class PaintEditor extends React.Component {
         document.addEventListener('touchend', this.onMouseUp);
 
         for (const item of getAllSelectableRootItems()) {
-            item.locked = item.data.locked ?? false;
+            item.locked = item.data.locked != null ? item.data.locked : false;
         };
     }
     componentWillReceiveProps (newProps) {
@@ -148,7 +148,7 @@ class PaintEditor extends React.Component {
         }
 
         for (const item of getAllSelectableRootItems()) {
-            item.locked = item.data.locked ?? false;
+            item.locked = item.data.locked != null ? item.data.locked : false;
         };
     }
     componentWillUnmount () {
