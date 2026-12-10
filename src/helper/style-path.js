@@ -157,13 +157,15 @@ const createGradientObject = function (color1, color2, gradientType, bounds, rad
  * @param {?boolean} applyToStroke True if changing the selection's stroke, false if changing its fill.
  * @param {?string} textEditTargetId paper.Item.id of text editing target, if any
  * @return {boolean} Whether the color application actually changed visibly.
+ * @param {?string} colorType overrides applyToStroke if value isn't null
  */
 const applyColorToSelection = function (
     colorString,
     colorIndex,
     isSolidGradient,
     applyToStroke,
-    textEditTargetId
+    textEditTargetId,
+    colorType
 ) {
     const items = _getColorStateListeners(textEditTargetId);
     let changed = false;
@@ -172,7 +174,7 @@ const applyColorToSelection = function (
             item = item.parent;
         }
 
-        const itemColorProp = applyToStroke ? 'strokeColor' : 'fillColor';
+        const itemColorProp = colorType ? colorType + 'Color' : (applyToStroke ? 'strokeColor' : 'fillColor');
         const itemColor = item[itemColorProp];
 
         if (isSolidGradient || !itemColor || !itemColor.gradient ||
@@ -429,9 +431,13 @@ const getColorsFromSelection = function (selectedItems, bitmapMode) {
     let selectionStrokeColorString;
     let selectionStrokeColor2String;
     let selectionStrokeWidth;
+    let selectionShadowColorString;
+    let selectionShadowColor2String;
+    let selectionShadowPoint;
     let selectionThickness;
     let selectionFillGradientType;
     let selectionStrokeGradientType;
+    let selectionShadowGradientType;
     let firstChild = true;
 
     for (let item of selectedItems) {
@@ -443,8 +449,11 @@ const getColorsFromSelection = function (selectedItems, bitmapMode) {
         let itemFillColor2String;
         let itemStrokeColorString;
         let itemStrokeColor2String;
+        let itemShadowColorString;
+        let itemShadowColor2String;
         let itemFillGradientType = GradientTypes.SOLID;
         let itemStrokeGradientType = GradientTypes.SOLID;
+        let itemShadowGradientType = GradientTypes.SOLID;
 
         if (!isGroup(item)) {
             if (item.fillColor) {
@@ -505,6 +514,17 @@ const getColorsFromSelection = function (selectedItems, bitmapMode) {
                 itemStrokeColorString = null;
                 itemStrokeColor2String = null;
             }
+            if (item.shadowColor) {
+                // shadow colors do not natively support gradients so a gradient check is unnecessary
+                const shadowColorString = item.shadowColor.alpha === 0 ?
+                    null :
+                    item.shadowColor.toCSS();
+
+                itemShadowColorString = shadowColorString;
+            } else {
+                itemShadowColorString = null;
+                itemShadowColor2String = null;
+            }
             // check every style against the first of the items
             if (firstChild) {
                 firstChild = false;
@@ -512,13 +532,18 @@ const getColorsFromSelection = function (selectedItems, bitmapMode) {
                 selectionFillColor2String = itemFillColor2String;
                 selectionStrokeColorString = itemStrokeColorString;
                 selectionStrokeColor2String = itemStrokeColor2String;
+                selectionShadowColorString = itemShadowColorString;
+                selectionShadowColor2String = itemShadowColor2String;
                 selectionFillGradientType = itemFillGradientType;
                 selectionStrokeGradientType = itemStrokeGradientType;
                 selectionStrokeWidth = itemStrokeColorString || itemStrokeColor2String ? item.strokeWidth : 0;
                 if (item.strokeWidth && item.data && item.data.zoomLevel) {
                     selectionThickness = item.strokeWidth / item.data.zoomLevel;
                 }
+                selectionShadowGradientType = itemShadowGradientType;
+                selectionShadowPoint = item.shadowOffset;
             }
+
             if (itemFillColorString !== selectionFillColorString) {
                 selectionFillColorString = MIXED;
             }
@@ -530,6 +555,7 @@ const getColorsFromSelection = function (selectedItems, bitmapMode) {
                 selectionFillColorString = MIXED;
                 selectionFillColor2String = MIXED;
             }
+
             if (itemStrokeGradientType !== selectionStrokeGradientType) {
                 selectionStrokeGradientType = GradientTypes.SOLID;
                 selectionStrokeColorString = MIXED;
@@ -544,6 +570,22 @@ const getColorsFromSelection = function (selectedItems, bitmapMode) {
             const itemStrokeWidth = itemStrokeColorString || itemStrokeColor2String ? item.strokeWidth : 0;
             if (selectionStrokeWidth !== itemStrokeWidth) {
                 selectionStrokeWidth = null;
+            }
+
+            if (itemShadowGradientType !== selectionShadowGradientType) {
+                selectionShadowGradientType = GradientTypes.SOLID;
+                selectionShadowColorString = MIXED;
+                selectionShadowColor2String = MIXED;
+            }
+            if (itemShadowColorString !== selectionShadowColorString) {
+                selectionShadowColorString = MIXED;
+            }
+            if (itemShadowColor2String !== selectionShadowColor2String) {
+                selectionShadowColor2String = MIXED;
+            }
+            const itemShadowPoint = itemShadowColorString || itemShadowColor2String ? item.shadowOffset : 0;
+            if (selectionShadowPoint !== itemShadowPoint) {
+                selectionShadowPoint = null;
             }
         }
     }
@@ -587,7 +629,11 @@ const getColorsFromSelection = function (selectedItems, bitmapMode) {
         strokeColor: selectionStrokeColorString ? selectionStrokeColorString : null,
         strokeColor2: selectionStrokeColor2String ? selectionStrokeColor2String : null,
         strokeGradientType: selectionStrokeGradientType,
-        strokeWidth: selectionStrokeWidth || (selectionStrokeWidth === null) ? selectionStrokeWidth : 0
+        strokeWidth: selectionStrokeWidth || (selectionStrokeWidth === null) ? selectionStrokeWidth : 0,
+        shadowColor: selectionShadowColorString ? selectionShadowColorString : null,
+        shadowColor2: selectionShadowColor2String ? selectionShadowColor2String : null,
+        shadowGradientType: selectionShadowGradientType,
+        shadowPoint: selectionShadowPoint || (selectionShadowPoint === null) ? selectionShadowPoint : 0,
     };
 };
 

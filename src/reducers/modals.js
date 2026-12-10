@@ -3,10 +3,12 @@ const CLOSE_MODAL = 'scratch-paint/modals/CLOSE_MODAL';
 
 const MODAL_FILL_COLOR = 'fillColor';
 const MODAL_STROKE_COLOR = 'strokeColor';
+const MODAL_SHADOW_COLOR = 'shadowColor';
 
 const initialState = {
     [MODAL_FILL_COLOR]: false,
-    [MODAL_STROKE_COLOR]: false
+    [MODAL_STROKE_COLOR]: false,
+    [MODAL_SHADOW_COLOR]: false
 };
 
 const reducer = function (state, action) {
@@ -49,6 +51,10 @@ const openStrokeColor = function () {
     return openModal(MODAL_STROKE_COLOR);
 };
 
+const openShadowColor = function () {
+    return openModal(MODAL_SHADOW_COLOR);
+};
+
 const closeFillColor = function () {
     return closeModal(MODAL_FILL_COLOR);
 };
@@ -57,10 +63,16 @@ const closeStrokeColor = function () {
     return closeModal(MODAL_STROKE_COLOR);
 };
 
+const closeShadowColor = function () {
+    return closeModal(MODAL_SHADOW_COLOR);
+};
+
 export {
     reducer as default,
     openFillColor,
     openStrokeColor,
+    openShadowColor,
     closeFillColor,
-    closeStrokeColor
+    closeStrokeColor,
+    closeShadowColor
 };

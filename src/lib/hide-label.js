@@ -2,7 +2,7 @@ const localeTooBig = [
     'ab',
     'ca',
     'cy',
-    //'de',
+    'de',
     'et',
     'el',
     'ga',
