@@ -20,7 +20,7 @@ import {setLayout} from '../reducers/layout';
 import {setTheme as setReduxTheme} from '../reducers/theme';
 import {setCustomFonts} from '../reducers/custom-fonts';
 
-import {getSelectedLeafItems} from '../helper/selection';
+import {getSelectedLeafItems, getAllSelectableRootItems} from '../helper/selection';
 import {convertToBitmap, convertToVector} from '../helper/bitmap';
 import {resizeView, resetZoom, zoomOnSelection, OUTERMOST_ZOOM_LEVEL} from '../helper/view';
 import EyeDropperTool from '../helper/tools/eye-dropper';
@@ -109,6 +109,10 @@ class PaintEditor extends React.Component {
         document.addEventListener('touchstart', this.onMouseDown);
         document.addEventListener('mouseup', this.onMouseUp);
         document.addEventListener('touchend', this.onMouseUp);
+
+        for (const item of getAllSelectableRootItems()) {
+            item.locked = item.data.locked ?? false;
+        };
     }
     componentWillReceiveProps (newProps) {
         if (!isBitmap(this.props.format) && isBitmap(newProps.format)) {
@@ -142,6 +146,10 @@ class PaintEditor extends React.Component {
         } else if (isVector(prevProps.format) && this.props.format === Formats.BITMAP) {
             convertToBitmap(this.props.clearSelectedItems, this.props.onUpdateImage, this.props.fontInlineFn);
         }
+
+        for (const item of getAllSelectableRootItems()) {
+            item.locked = item.data.locked ?? false;
+        };
     }
     componentWillUnmount () {
         document.removeEventListener('keydown', this.props.onKeyPress);
