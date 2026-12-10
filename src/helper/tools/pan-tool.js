@@ -22,7 +22,7 @@ class PanTool extends paper.Tool {
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // detect Mobile Apple devices even when "Request desktop site" is on
 
         this.startPoint = null;
-        this.active = false;
+        this.active = false; // "UNABLE TO COMMIT" - this is a test for when vscode.dev starts letting me commit again
     }
 
     handleMouseDown(event) {
