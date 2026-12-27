@@ -1153,7 +1153,7 @@ const ModeToolsComponent = props => {
                             <span>{`Hold Alt + Shift to resize arrow tip`}</span>
                         </div>
                         <div>
-                            <Label text={props.intl.formatMessage(messages.perfect)}>
+                            <Label text={"   " + props.intl.formatMessage(messages.perfect)}>
                             <LiveBooleanInput
                                 range
                                 small

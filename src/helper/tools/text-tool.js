@@ -163,7 +163,7 @@ class TextTool extends paper.Tool {
         this.styles.isItalic = styles.isItalic;
         this.styles.isUnderline = styles.isUnderline;
         this.styles.isBold = styles.isBold;
-        updateTextElementStyle();
+        this.updateTextElementStyle();
         this.changeAlignment(this.styles);
         this.setSelectedItems();
     }
