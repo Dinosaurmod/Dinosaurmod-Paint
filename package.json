@@ -24,7 +24,6 @@
     "url": "git+ssh://git@github.com/LLK/scratch-paint.git"
   },
   "dependencies": {
-    "@turbowarp/paper": "^0.12.202407262155",
     "classnames": "2.2.5",
     "dinosaurmod-paper": "https://github.com/Dinosaurmod/paper.js.git#develop-builds",
     "cross-env": "^10.1.0",
