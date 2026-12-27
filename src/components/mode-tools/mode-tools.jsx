@@ -30,8 +30,6 @@ import LiveBoolInputHOC from '../forms/live-bool-input-hoc.jsx';
 import Label from '../forms/label.jsx';
 import { defineMessages, injectIntl, intlShape } from 'react-intl';
 import Input from '../forms/input.jsx';
-import ButtonGroup from '../button-group/button-group.jsx';
-import Button from '../button/button.jsx';
 import BooleanInput from '../forms/boolean.jsx';
 import InputGroup from '../input-group/input-group.jsx';
 import ButtonGroup from '../button-group/button-group.jsx';
@@ -524,6 +522,16 @@ const ModeToolsComponent = props => {
                                         />
                                     </Button>
                                 </ButtonGroup>
+                            </InputGroup>
+                        )}
+
+                        {props.mode !== Modes.BIT_ERASER && (
+                            <InputGroup className={classNames(styles.modDashedBorder)}>
+                                <Label text={props.intl.formatMessage(messages.eraserType)}>
+                                    <EraserTypeDropdown
+                                        onUpdateImage={props.onUpdateImage}
+                                    />
+                                </Label>
                             </InputGroup>
                         )}
                     </div>
