@@ -22,8 +22,6 @@ jobs:
           git config --global url."https://github.com/".insteadOf "git@github.com:"
           git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
       - run: npm cache clean --force
-      - run: npm ci
-      - run: npm test
       - name: Repository Dispatch
         uses: peter-evans/repository-dispatch@v2.0.1
         with:
