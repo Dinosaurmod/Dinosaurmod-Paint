@@ -164,7 +164,7 @@ class TextTool extends paper.Tool {
         this.styles.isUnderline = styles.isUnderline;
         this.styles.isBold = styles.isBold;
         this.updateTextElementStyle();
-        this.changeAlignment(this.styles);
+        this.changeStyles(this.styles);
         this.setSelectedItems();
     }
     // Allow other tools to cancel text edit mode
