@@ -16,55 +16,11 @@ const getTextColor = text => {
     return firstStop.color;
 };
 
-const textAlignment = {
-    value: "left"
-}
-
-const otherTextState = {
-    isItalic: {
-        value: false
-    },
-    isUnderlined: {
-        value: false
-    },
-    isBold: {
-        value: false
-    }
-}
-
 /**
  * Tool for adding text. Text elements have limited editability; they can't be reshaped,
  * drawn on or erased. This way they can preserve their ability to have the text edited.
  */
 class TextTool extends paper.Tool {
-    static set isItalic (value) {
-        otherTextState.isItalic.value = value;
-    }
-    static get isItalic () {
-        return otherTextState.isItalic.value;
-    }
-
-    static set isUnderlined (value) {
-        otherTextState.isUnderlined.value = value;
-    }
-    static get isUnderlined () {
-        return otherTextState.isUnderlined.value;
-    }
-
-    static set isBold (value) {
-        otherTextState.isBold.value = value;
-    }
-    static get isBold () {
-        return otherTextState.isBold.value;
-    }
-
-    static set textAlignment (value) {
-        textAlignment.value = value;
-    }
-    static get textAlignment () {
-        return textAlignment.value;
-    }
-
     static get TOLERANCE () {
         return 2;
     }
@@ -93,10 +49,11 @@ class TextTool extends paper.Tool {
      * @param {!function} onUpdateImage A callback to call when the image visibly changes
      * @param {!function} setTextEditTarget Call to set text editing target whenever text editing is active
      * @param {!function} changeFont Call to change the font in the dropdown
+     * @param {!function} changeAlignment Call to change the current text alignment
      * @param {?boolean} isBitmap True if text should be rasterized once it's deselected
      */
     constructor (textAreaElement, setSelectedItems, clearSelectedItems, setCursor, onUpdateImage, setTextEditTarget,
-        changeFont, isBitmap) {
+        changeFont, changeAlignment, isBitmap, changeStyles) {
         super();
         this.element = textAreaElement;
         this.setSelectedItems = setSelectedItems;
@@ -104,6 +61,8 @@ class TextTool extends paper.Tool {
         this.onUpdateImage = onUpdateImage;
         this.setTextEditTarget = setTextEditTarget;
         this.changeFont = changeFont;
+        this.changeAlignment = changeAlignment;
+        this.changeStyles = changeStyles;
         const paintMode = isBitmap ? Modes.BIT_TEXT : Modes.TEXT;
         this.boundingBoxTool = new BoundingBoxTool(
             paintMode,
@@ -131,6 +90,7 @@ class TextTool extends paper.Tool {
         this.active = false;
         this.lastTypeEvent = null;
         this.lastEvent = null;
+        this.styles = {};
 
         // If text selected and then activate this tool, switch to text edit mode for that text
         // If double click on text while in select mode, does mode change to text mode? Text fully selected by default
@@ -189,6 +149,24 @@ class TextTool extends paper.Tool {
         this.element.style.fontFamily = font;
         this.setSelectedItems();
     }
+    setAlignment (alignment) {
+        this.alignment = alignment;
+        if (this.textBox) {
+            this.textBox.justification = alignment;
+        }
+        this.setSelectedItems();
+    }
+    getAlignment () {
+        return this.alignment;
+    }
+    setStyles (styles) {
+        this.styles.isItalic = styles.isItalic;
+        this.styles.isUnderline = styles.isUnderline;
+        this.styles.isBold = styles.isBold;
+        updateTextElementStyle();
+        this.changeAlignment(this.styles);
+        this.setSelectedItems();
+    }
     // Allow other tools to cancel text edit mode
     onTextEditCancelled () {
         if (this.mode !== TextTool.TEXT_EDIT_MODE) {
@@ -225,20 +203,20 @@ class TextTool extends paper.Tool {
             textBox.originalMatrix = textBox.matrix.clone();
         }
         
-        if (TextTool.isItalic) {
+        if (this.isItalic) {
             textBox.matrix = textBox.originalMatrix.clone();
             textBox.skew(-15, 0);
         } else {
             textBox.matrix = textBox.originalMatrix.clone();
         }
 
-        if (TextTool.isItalic) {
+        if (this.isItalic) {
             this.element.style.fontStyle = 'italic';
         } else {
             this.element.style.fontStyle = 'normal';
         }
 
-        if (TextTool.isUnderlined) {
+        if (this.isUnderline) {
             this.element.style.textDecoration = 'underline';
             this.element.style.textDecorationColor = this.element.style.color || 'inherit';
             textBox.textDecoration = 'underline';
@@ -281,10 +259,6 @@ class TextTool extends paper.Tool {
     }
     setColorState (colorState) {
         this.colorState = colorState;
-    }
-    /** @deprecated Use textAlignment instead. This is a no-op function for compatibility. */
-    setRtl () {
-        return;
     }
     handleMouseMove (event) {
         const hitResults = paper.project.hitTestAll(event.point, this.getTextEditHitOptions());
@@ -425,12 +399,12 @@ class TextTool extends paper.Tool {
 
         // The transform origin needs to be updated in RTL because this.textBox.internalBounds.x
         // changes as you type
-        if (TextTool.textAlignment === "right") {
+        if (this.alignment === "right") {
             this.element.style.textAlign = "right";
             this.element.style.transformOrigin =
                 `${-this.textBox.internalBounds.x}px ${-this.textBox.internalBounds.y}px`;
         }
-        if (TextTool.textAlignment === "center") {
+        if (this.alignment === "center") {  
             this.element.style.textAlign = "center";
             this.element.style.transformOrigin = `center ${-this.textBox.internalBounds.y}px`;
         }
@@ -457,8 +431,8 @@ class TextTool extends paper.Tool {
         if (this.font !== this.textBox.font) {
             this.changeFont(this.textBox.font);
         }
-        if (TextTool.textAlignment !== this.textBox.justification) {
-            this.textBox.justification = 'center';
+        if (this.alignment !== this.textBox.justification) {
+            this.changeAlignment(this.textBox.justification);
         }
         this.element.style.fontSize = `${this.textBox.fontSize}px`;
         this.element.style.lineHeight = this.textBox.leading / this.textBox.fontSize;
@@ -470,14 +444,7 @@ class TextTool extends paper.Tool {
         this.element.value = textBox.content ? textBox.content : '';
         this.calculateMatrix(paper.view.matrix);
 
-        if (TextTool.textAlignment === "right") {
-            // make both the textbox and the textarea element grow to the left
-            this.textBox.justification = 'right';
-        } else if (TextTool.textAlignment === "center") {
-            this.textBox.justification = 'center';
-        } else {
-            this.textBox.justification = 'left';
-        }
+        this.textBox.justification = this.alignment;
         this.updateTextElementStyle();
 
         this.element.focus({preventScroll: true});

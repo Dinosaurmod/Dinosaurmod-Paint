@@ -5,22 +5,12 @@ import { clearSelection } from '../selection';
 import { getSquareDimensions } from '../math';
 import BoundingBoxTool from '../selection-tools/bounding-box-tool';
 import NudgeTool from '../selection-tools/nudge-tool';
-import selectableShapes from '../selectable-shapes';
-
-const currentlySelectedShape = {
-    value: "smile"
-};
+import { selectablePaths } from '../selectable-shapes';
 
 /**
  * Tool for drawing sussys.
  */
 class SussyTool extends paper.Tool {
-    static set currentlySelectedShape (value) {
-        currentlySelectedShape.value = value;
-    }
-    static get currentlySelectedShape () {
-        return currentlySelectedShape.value;
-    }
     static get TOLERANCE() {
         return 2;
     }
@@ -57,6 +47,8 @@ class SussyTool extends paper.Tool {
         this.colorState = null;
         this.isBoundingBoxMode = null;
         this.active = false;
+
+        this.shape = "smile";
     }
     getHitOptions() {
         return {
@@ -81,6 +73,10 @@ class SussyTool extends paper.Tool {
     setColorState(colorState) {
         this.colorState = colorState;
     }
+    setShape(shape) {
+        // NOTE: Purposefully not doing live updates here since users probably dont want that for this tool.
+        this.shape = shape;
+    }
     handleMouseDown(event) {
         if (event.event.button > 0) return; // only first mouse button
         this.active = true;
@@ -101,29 +97,40 @@ class SussyTool extends paper.Tool {
             return;
         }
 
-        if (this.sussy) {
-            this.sussy.remove();
-        }
+        if (this.sussy) this.sussy.remove();
 
-        const sussy = new paper.Rectangle(event.downPoint, event.point);
-        const squareDimensions = getSquareDimensions(event.downPoint, event.point);
+        const rawBounds = new paper.Rectangle(event.downPoint, event.point);
+        const pathData = selectablePaths[this.shape];
+        this.sussy = new paper.CompoundPath(pathData);
+
+        const shapeBounds = this.sussy.bounds.clone();
+        const shapeRatio = shapeBounds.width / shapeBounds.height;
+        let finalBounds = rawBounds;
+
         if (event.modifiers.shift) {
-            sussy.size = squareDimensions.size.abs();
+            const { width, height } = rawBounds.size;
+            let w0 = width, h0 = height;
+
+            // adjust to keep aspect ratio
+            if (width / height > shapeRatio) w0 = Math.sign(width) * Math.abs(height * shapeRatio);
+            else h0 = Math.sign(height) * Math.abs(width / shapeRatio);
+
+            const opposite = event.downPoint.add(new paper.Point(w0, h0));
+            finalBounds = new paper.Rectangle(
+                new paper.Point(
+                    Math.min(event.downPoint.x, opposite.x),
+                    Math.min(event.downPoint.y, opposite.y)
+                ),
+                new paper.Point(
+                    Math.max(event.downPoint.x, opposite.x),
+                    Math.max(event.downPoint.y, opposite.y)
+                )
+            );
         }
 
-        const shapeObject = selectableShapes
-            .filter(shape => shape.id === currentlySelectedShape.value)[0];
-        const path = shapeObject.path;
-        this.sussy = new paper.CompoundPath(path);
-        this.sussy.scale(sussy.size.divide(shapeObject.size));
-        if (event.modifiers.alt) {
-            this.sussy.position = event.downPoint;
-        } else if (event.modifiers.shift) {
-            this.sussy.position = squareDimensions.position;
-        } else {
-            const dimensions = event.point.subtract(event.downPoint);
-            this.sussy.position = event.downPoint.add(dimensions.multiply(0.5));
-        }
+        this.sussy.bounds = finalBounds;
+        if (event.modifiers.alt) this.sussy.position = event.downPoint;
+        else this.sussy.position = this.sussy.bounds.center;
 
         styleShape(this.sussy, this.colorState);
     }
@@ -137,7 +144,7 @@ class SussyTool extends paper.Tool {
         }
 
         if (this.sussy) {
-            if (this.sussy.area < SussyTool.TOLERANCE / paper.view.zoom) {
+            if (Math.abs(this.sussy.area) < SussyTool.TOLERANCE / paper.view.zoom) {
                 // Tiny sussy created unintentionally?
                 this.sussy.remove();
                 this.sussy = null;

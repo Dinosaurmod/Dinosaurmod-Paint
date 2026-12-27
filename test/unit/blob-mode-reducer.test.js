@@ -15,22 +15,22 @@ test('initialState', () => {
 test('changeBrushSize', () => {
     let defaultState;
     const newBrushSize = 8078;
-    const initialSegmentSize = 10;
+    const initialSimplifySize = 10;
     const initialBrushType = "CIRCLE";
 
     expect(brushReducer(defaultState /* state */, changeBrushSize(newBrushSize) /* action */))
-        .toEqual({brushSize: newBrushSize, brushType: initialBrushType, segSize: initialSegmentSize});
+        .toEqual({brushSize: newBrushSize, brushType: initialBrushType, simplifySize: initialSimplifySize});
     expect(brushReducer(1 /* state */, changeBrushSize(newBrushSize) /* action */))
         .toEqual({brushSize: newBrushSize});
 
     expect(eraserReducer(defaultState /* state */, changeEraserSize(newBrushSize) /* action */))
-        .toEqual({brushSize: newBrushSize});
+        .toEqual({brushSize: newBrushSize, simplifySize: initialSimplifySize});
     expect(eraserReducer(1 /* state */, changeEraserSize(newBrushSize) /* action */))
         .toEqual({brushSize: newBrushSize});
 });
 
 test('invalidChangeBrushSize', () => {
-    const origState = {brushSize: 1, brushType: "CIRCLE", segSize: 1};
+    const origState = {brushSize: 1, brushType: "CIRCLE", simplifySize: 1};
 
     expect(brushReducer(origState /* state */, changeBrushSize('invalid argument') /* action */))
         .toBe(origState);

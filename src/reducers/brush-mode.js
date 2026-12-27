@@ -1,28 +1,28 @@
 import log from '../log/log';
 
 const CHANGE_BRUSH_SIZE = 'scratch-paint/brush-mode/CHANGE_BRUSH_SIZE';
-const CHANGE_SEG_SIZE = CHANGE_BRUSH_SIZE + 1;
+const CHANGE_SIMPLIFY_SIZE = 'scratch-paint/brush-mode/CHANGE_SIMPLIFY_SIZE';
 const CHANGE_BRUSH_TYPE = 'scratch-paint/brush-mode/CHANGE_BRUSH_TYPE';
-const initialState = { brushSize: 10, segSize: 10, brushType: "CIRCLE" };
+const initialState = { brushSize: 10, simplifySize: 10, brushType: "CIRCLE" };
 
 const reducer = function (state, action) {
     if (typeof state === 'undefined') state = initialState;
-    let {segSize, brushSize, brushType} = state;
+    let {simplifySize, brushSize, brushType} = state;
     switch (action.type) {
         case CHANGE_BRUSH_SIZE:
             if (isNaN(action.brushSize)) {
                 log.warn(`Invalid brush size: ${action.brushSize}`);
                 return state;
             }
-            return { brushSize: Math.max(1, action.brushSize), segSize, brushType };
-        case CHANGE_SEG_SIZE:
-            if (isNaN(action.segSize)) {
-                log.warn(`Invalid smoothing setting: ${action.segSize}`);
+            return { brushSize: Math.max(1, action.brushSize), simplifySize, brushType };
+        case CHANGE_SIMPLIFY_SIZE:
+            if (isNaN(action.simplifySize)) {
+                log.warn(`Invalid simplify setting: ${action.simplifySize}`);
                 return state;
             }
-            return { brushSize, segSize: Math.max(0, action.segSize), brushType };
+            return { brushSize, simplifySize: Math.max(0, action.simplifySize), brushType };
         case CHANGE_BRUSH_TYPE:
-            return { brushSize, segSize, brushType: String(action.brush) };
+            return { brushSize, simplifySize, brushType: String(action.brush) };
         default:
             return state;
     }
@@ -36,10 +36,10 @@ const changeBrushSize = function (brushSize) {
     };
 };
 
-const changeSegSize = function (segSize) {
+const changeSimplifySize = function (simplifySize) {
     return {
-        type: CHANGE_SEG_SIZE,
-        segSize: segSize
+        type: CHANGE_SIMPLIFY_SIZE,
+        simplifySize: simplifySize
     };
 };
 
@@ -53,6 +53,6 @@ const setBrushType = function (type) {
 export {
     reducer as default,
     changeBrushSize,
-    changeSegSize,
+    changeSimplifySize,
     setBrushType,
 };

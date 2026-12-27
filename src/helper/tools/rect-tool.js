@@ -19,12 +19,13 @@ class RectTool extends paper.Tool {
      * @param {function} setCursor Callback to set the visible mouse cursor
      * @param {!function} onUpdateImage A callback to call when the image visibly changes
      */
-    constructor (setSelectedItems, clearSelectedItems, setCursor, onUpdateImage, isPerfectValue) {
+    constructor (setSelectedItems, clearSelectedItems, setCursor, onUpdateImage, isPerfectValue, cornersToRound) {
         super();
         this.setSelectedItems = setSelectedItems;
         this.clearSelectedItems = clearSelectedItems;
         this.onUpdateImage = onUpdateImage;
         this.isPerfectValue = isPerfectValue;
+        this.cornersToRound = cornersToRound;
         this.boundingBoxTool = new BoundingBoxTool(
             Modes.RECT,
             setSelectedItems,
@@ -47,6 +48,8 @@ class RectTool extends paper.Tool {
         this.colorState = null;
         this.isBoundingBoxMode = null;
         this.active = false;
+
+        this.roundedCornerSize = 0;
     }
     getHitOptions () {
         return {
@@ -70,6 +73,20 @@ class RectTool extends paper.Tool {
     }
     setColorState (colorState) {
         this.colorState = colorState;
+    }
+    setRoundedCornerSize (newCornerSize) {
+        this.roundedCornerSize = newCornerSize;
+
+        // if editing a rect, update the curves
+        const oldRect = paper.project.selectedItems[0];
+        if (oldRect) {
+            const rounded = new paper.Path.Rectangle(oldRect.bounds, newCornerSize);
+            oldRect.segments = rounded.segments;
+            oldRect.closed = true;
+            rounded.remove();
+            this.setSelectedItems();
+            this.onUpdateImage();
+        }
     }
     handleMouseDown (event) {
         if (event.event.button > 0) return; // only first mouse button
@@ -103,7 +120,7 @@ class RectTool extends paper.Tool {
             rect.size = squareDimensions.size.abs();
         }
 
-        this.rect = new paper.Path.Rectangle(rect);
+        this.rect = new paper.Path.Rectangle(rect, this.roundedCornerSize === 0 ? null : this.roundedCornerSize, this.cornersToRound());
         if (event.modifiers.alt) {
             this.rect.position = event.downPoint;
         } else if (event.modifiers.shift || isPerfectValue) {

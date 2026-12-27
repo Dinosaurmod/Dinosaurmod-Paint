@@ -26,7 +26,6 @@ import Modes from '../lib/modes';
 import opentype from 'opentype.js';
 
 import boundingBoxTool from '../helper/selection-tools/bounding-box-tool.js';
-import TextTool from '../helper/tools/text-tool.js';
 
 class ModeTools extends React.Component {
     constructor (props) {
@@ -43,12 +42,6 @@ class ModeTools extends React.Component {
             'handleDelete',
             'handlePasteFromClipboard',
             'handlePointPoints',
-            'handleTextAlignLeft',
-            'handleTextAlignRight',
-            'handleTextAlignCenter',
-            'handleTextItalic',
-            'handleTextUnderline',
-            'handleTextBold',
             'extractFontURL',
             'convertText2Path',
             'handleTextVectorize',
@@ -63,6 +56,10 @@ class ModeTools extends React.Component {
             'handleBevelLineJoin',
             'handleInvertSelected'
         ]);
+
+        // defined when merging shapes
+        // stores urls for default fonts
+        this._defaultCache = undefined;
     }
     _getSelectedUncurvedPoints () {
         const items = [];
@@ -301,26 +298,6 @@ class ModeTools extends React.Component {
         }
     }
 
-    handleTextAlignLeft () {
-        TextTool.textAlignment = "left";
-    }
-    handleTextAlignCenter () {
-        TextTool.textAlignment = "center";
-    }
-    handleTextAlignRight () {
-        TextTool.textAlignment = "right";
-    }
-
-    handleTextItalic () {
-        TextTool.isItalic = (!TextTool.isItalic)
-    }
-    handleTextUnderline () {
-        TextTool.isUnderlined = (!TextTool.isUnderlined)
-    }
-    handleTextBold () {
-        TextTool.isBold = (!TextTool.isBold)
-    }
-
     /*
         utility funcs for 'handleMergeShape'
         convert text nodes to paths to allow merging
@@ -387,59 +364,57 @@ class ModeTools extends React.Component {
         this.props.onUpdateImage();
     }
 
-    handleMergeShape (specificOperation) {
+    async handleMergeShape (event, operation = "unite") {
         const selectedItems = getSelectedRootItems();
         if (selectedItems.length < 2) {
             // If nothing or not enough items are selected,
             // we probably shouldnt select and merge everything
             return;
         }
-        if (!selectedItems[0].unite) {
+
+        // Convert possible text items to paths
+        for (let i = 0; i < selectedItems.length; i++) {
+            if (selectedItems[i].className === "PointText") {
+                const path = await this.convertText2Path(selectedItems[i]);
+                if (path) selectedItems[i] = path;
+            }
+        }
+
+        let topItem = selectedItems[0];
+        if (topItem.className !== "PointText" && !topItem.unite) {
             // we cant unite this item, cancel
             return;
         }
-        const results = [];
+
+        if (typeof operation !== "string") operation = "unite";
+
         // unite the shapes together, creating a clone on top of the original
-        if (typeof specificOperation === "string") {
-            let idx = 0;
-            selectedItems.forEach(item => {
-                if (idx === 0) {
-                    idx++;
-                    return;
-                }
-                const result = selectedItems[0][specificOperation](item);
-                results.push(result);
-                idx++;
-            });
-        } else {
-            let idx = 0;
-            selectedItems.forEach(item => {
-                if (idx === 0) {
-                    idx++;
-                    return;
-                }
-                const result = selectedItems[0].unite(item);
-                results.push(result);
-                idx++;
-            });
+        let oldTopItem;
+        for (let i = 1; i < selectedItems.length; i++) {
+            topItem = topItem[operation](selectedItems[i]);
+            if (oldTopItem) oldTopItem.remove();
+            oldTopItem = topItem;
         }
 
-        if (results.length <= 1) {
-            setItemSelection(results[0], true);
-            this.props.onUpdateImage();
-        } else {
-            groupItems(results, this.props.clearSelectedItems, this.props.setSelectedItems, this.props.onUpdateImage);
+        // if shift is pressed, remove the old items
+        if (event.shiftKey) {
+            for (const item of selectedItems) {
+                item.remove();
+            }
         }
+
+        setItemSelection(topItem, true);
+        this.props.onUpdateImage();
     }
 
-    handleMaskShape () {
-        this.handleMergeShape("intersect");
+    handleMaskShape (event) {
+        this.handleMergeShape(event, "intersect");
     }
-    handleSubtractShape () {
-        this.handleMergeShape("subtract");
+    handleSubtractShape (event) {
+        this.handleMergeShape(event, "subtract");
     }
-    handleExcludeShape () {
-        this.handleMergeShape("exclude");
+    handleExcludeShape (event) {
+        this.handleMergeShape(event, "exclude");
     }
 
     handleInvertSelected (isPerspective) {
@@ -498,22 +473,29 @@ class ModeTools extends React.Component {
         }
     }
     handleCenterSelection () {
-        let _selectedItems = getSelectedRootItems();
-        if (_selectedItems.length === 0) {
-            // no good way to do this currently
-            if (isBitmap(this.props.format)) return;
-            _selectedItems = getAllRootItems();
+        // https://github.com/Nitro-Bolt/scratch-paint/blob/develop/src/containers/mode-tools.jsx#L203-L216
+        let selectedItems = getSelectedRootItems();
+        if (selectedItems.length === 0) {
+            if (isBitmap(this.props.format)) {
+                return;
+            }
+            selectedItems = getAllRootItems();
         }
-        const selectedItems = _selectedItems;
-        // group to make easier
+
+        for (const item of selectedItems) {
+            item.data.originalIndex = item.index;
+        }
+
         const group = new paper.Group(selectedItems);
-        // move corner to center
         group.position = new paper.Point(this.props.width, this.props.height);
-        // move by bounds
-        const bounds = group.bounds;
-        group.position.subtract(new paper.Point(bounds.width, bounds.height) / 2);
-        // ungroup
-        ungroupItems([group]);
+        for (let i = 0; i < selectedItems.length; i++) {
+            const item = selectedItems[i];
+            group.layer.insertChild(item.data.originalIndex, item);
+            delete item.data.originalIndex;
+        }
+        group.remove();
+
+        this.props.setSelectedItems(this.props.format);
         this.props.onUpdateImage();
     }
     handlePasteFromClipboard () {
@@ -566,21 +548,7 @@ class ModeTools extends React.Component {
 
                 onInvertSelected={this.handleInvertSelected}
 
-                onTextAlignLeft={this.handleTextAlignLeft}
-                onTextAlignRight={this.handleTextAlignRight}
-                onTextAlignCenter={this.handleTextAlignCenter}
-
-                textAlignmentProp={() => TextTool.textAlignment}
-
                 onTextVectorize={this.handleTextVectorize}
-
-                onTextItalic={this.handleTextItalic}
-                onTextUnderline={this.handleTextUnderline}
-                onTextBold={this.handleTextBold}
-
-                isTextItalic={() => !!TextTool.isItalic}
-                isTextUnderline={() => !!TextTool.isUnderlined}
-                isTextBold={() => !!TextTool.isBold}
 
                 onMergeShape={this.handleMergeShape}
                 onMaskShape={this.handleMaskShape}
