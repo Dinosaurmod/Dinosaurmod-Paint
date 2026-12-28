@@ -1057,7 +1057,7 @@ const ModeToolsComponent = props => {
                             <LabeledIconButton
                                 imgSrc={italicIcon}
                                 title={'Italic'}
-                                onClick={() => {props.onTextItalic(); updateUI()}}
+                                onClick={() => {props.onTextItalic(!props.isTextItalic); updateUI()}}
                                 highlighted={props.isTextItalic}
                             />
                             {/*<LabeledIconButton
@@ -1067,7 +1067,7 @@ const ModeToolsComponent = props => {
                             <LabeledIconButton
                                 imgSrc={boldIcon}
                                 title={'Bold'}
-                                onClick={() => {props.onTextBold(); updateUI()}}
+                                onClick={() => {props.onTextBold(!props.isTextBold); updateUI()}}
                                 highlighted={props.isTextBold}
                             />
                         </InputGroup>
@@ -1271,7 +1271,7 @@ const mapStateToProps = state => ({
     isTextUnderline: state.scratchPaint.textStyles.isUnderline,
     isTextBold: state.scratchPaint.textStyles.isBold
 });
-const mapDispatchToProps = (dispatch, ownProps) => ({
+const mapDispatchToProps = dispatch => ({
     onBrushSliderChange: brushSize => {
         dispatch(changeBrushSize(brushSize));
     },
@@ -1332,14 +1332,14 @@ const mapDispatchToProps = (dispatch, ownProps) => ({
     onTextAlignCenter: () => {
         dispatch(setTextAlignment("center"));
     },
-    onTextItalic: () => {
-        dispatch(setItalicValue(!ownProps.isTextItalic));
+    onTextItalic: italic => {
+        dispatch(setItalicValue(italic));
     },
-    onTextUnderline: () => {
-        dispatch(setUnderlineValue(!ownProps.isTextUnderline));
+    onTextUnderline: underline => {
+        dispatch(setUnderlineValue(underline));
     },
-    onTextBold: () => {
-        dispatch(setBoldValue(!ownProps.isTextBold));
+    onTextBold: bold => {
+        dispatch(setBoldValue(bold));
     }
 });
 

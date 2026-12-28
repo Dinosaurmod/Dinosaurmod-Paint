@@ -71,7 +71,8 @@ class RectMode extends React.Component {
             this.props.clearSelectedItems,
             this.props.setCursor,
             this.props.onUpdateImage,
-            () => this.props.isPerfectValue
+            () => this.props.isPerfectValue,
+            () => this.props.cornersToRound
         );
         this.tool.setRoundedCornerSize(this.props.roundedCornerSize);
         this.tool.setColorState(this.props.colorState);
@@ -155,6 +156,7 @@ RectMode.propTypes = {
     setCursor: PropTypes.func.isRequired,
     setSelectedItems: PropTypes.func.isRequired,
     isPerfectValue: PropTypes.bool.isRequired,
+    cornersToRound: PropTypes.object.isRequired,
     roundedCornerSize: PropTypes.number.isRequired,
     onChangeRoundedCornerSize: PropTypes.func.isRequired,
 };
@@ -164,6 +166,7 @@ const mapStateToProps = state => ({
     isRectModeActive: state.scratchPaint.mode === Modes.RECT,
     selectedItems: state.scratchPaint.selectedItems,
     isPerfectValue: state.scratchPaint.isPerfectValue,
+    cornersToRound: state.scratchPaint.cornersToRound,
     roundedCornerSize: state.scratchPaint.rectMode.roundedCornerSize,
 });
 const mapDispatchToProps = dispatch => ({
