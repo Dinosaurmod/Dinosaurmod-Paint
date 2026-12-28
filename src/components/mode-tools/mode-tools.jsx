@@ -1052,28 +1052,28 @@ const ModeToolsComponent = props => {
                             title={props.intl.formatMessage(messages.rightAlign)}
                         />
                     </InputGroup>
-                    {new URLSearchParams(location.search).has('livetests') && (
-                        <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
-                            <LabeledIconButton
-                                imgSrc={italicIcon}
-                                title={'Italic'}
-                                onClick={() => {props.onTextItalic(!props.isTextItalic); updateUI()}}
-                                highlighted={props.isTextItalic}
-                            />
+                    <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
+                        <LabeledIconButton
+                            imgSrc={italicIcon}
+                            title={'Italic'}
+                            onClick={() => {props.onTextItalic(!props.isTextItalic); updateUI()}}
+                            highlighted={props.isTextItalic}
+                        />
+                        {new URLSearchParams(location.search).has('livetests') && (
                             <LabeledIconButton
                                 imgSrc={underlineIcon}
                                 title={'Underline'}
                                 onClick={() => {props.onTextUnderline(!props.isTextUnderline); updateUI()}}
                                 highlighted={props.isTextUnderline}
                             />
-                            <LabeledIconButton
-                                imgSrc={boldIcon}
-                                title={'Bold'}
-                                onClick={() => {props.onTextBold(!props.isTextBold); updateUI()}}
-                                highlighted={props.isTextBold}
-                            />
-                        </InputGroup>
-                    )}
+                        )}
+                        <LabeledIconButton
+                            imgSrc={boldIcon}
+                            title={'Bold'}
+                            onClick={() => {props.onTextBold(!props.isTextBold); updateUI()}}
+                            highlighted={props.isTextBold}
+                        />
+                    </InputGroup>
                     {!isBitmap(props.format) && (<InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
                         <LabeledIconButton
                             imgSrc={vectorizeIcon}

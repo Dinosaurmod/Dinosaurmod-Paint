@@ -80,13 +80,16 @@ class RectTool extends paper.Tool {
         // if editing a rect, update the curves
         const oldRect = paper.project.selectedItems[0];
         if (oldRect) {
-            const rounded = new paper.Path.Rectangle(oldRect.bounds, newCornerSize);
+            const rounded = new paper.Path.Rectangle(oldRect.bounds, newCornerSize, newCornerSize != null ? this.cornersToRound() : null);
             oldRect.segments = rounded.segments;
             oldRect.closed = true;
             rounded.remove();
             this.setSelectedItems();
             this.onUpdateImage();
         }
+    }
+    getRoundedCornerSize () {
+        return this.roundedCornerSize === 0 ? null : this.roundedCornerSize;
     }
     handleMouseDown (event) {
         if (event.event.button > 0) return; // only first mouse button
