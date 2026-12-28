@@ -25,8 +25,8 @@
   },
   "dependencies": {
     "classnames": "2.2.5",
-    "dinosaurmod-paper": "https://github.com/Dinosaurmod/paper.js.git#develop-builds",
     "cross-env": "^10.1.0",
+    "dinosaurmod-paper": "https://github.com/Dinosaurmod/paper.js.git#develop-builds",
     "keymirror": "0.1.1",
     "lodash.bindall": "4.4.0",
     "lodash.omit": "4.5.0",
@@ -96,7 +96,7 @@
     "redux": "3.7.2",
     "redux-mock-store": "1.5.4",
     "redux-throttle": "0.1.1",
-    "regenerator-runtime": "0.13.9",
+    "regenerator-runtime": "^0.13.9",
     "rimraf": "2.7.1",
     "scratch-l10n": "3.14.20220428031608",
     "scratch-render-fonts": "https://github.com/PenguinMod/penguinmod-render-fonts.git",

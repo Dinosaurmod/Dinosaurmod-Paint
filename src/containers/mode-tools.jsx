@@ -23,6 +23,7 @@ import {getRaster} from '../helper/layer';
 import {flipBitmapHorizontal, flipBitmapVertical, selectAllBitmap} from '../helper/bitmap';
 import Formats, {isBitmap} from '../lib/format';
 import Modes from '../lib/modes';
+import 'regenerator-runtime/runtime';
 import opentype from 'opentype.js';
 
 import boundingBoxTool from '../helper/selection-tools/bounding-box-tool.js';

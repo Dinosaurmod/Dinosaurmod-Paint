@@ -156,15 +156,11 @@ class TextTool extends paper.Tool {
         }
         this.setSelectedItems();
     }
-    getAlignment () {
-        return this.alignment;
-    }
     setStyles (styles) {
         this.styles.isItalic = styles.isItalic;
         this.styles.isUnderline = styles.isUnderline;
         this.styles.isBold = styles.isBold;
         this.updateTextElementStyle();
-        this.changeStyles(this.styles);
         this.setSelectedItems();
     }
     // Allow other tools to cancel text edit mode
@@ -434,6 +430,7 @@ class TextTool extends paper.Tool {
         if (this.alignment !== this.textBox.justification) {
             this.changeAlignment(this.textBox.justification);
         }
+        this.changeStyles(this.styles);
         this.element.style.fontSize = `${this.textBox.fontSize}px`;
         this.element.style.lineHeight = this.textBox.leading / this.textBox.fontSize;
 

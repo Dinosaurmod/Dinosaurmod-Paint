@@ -20,7 +20,7 @@ const base = {
             include: path.resolve(__dirname, 'src'),
             options: {
                 plugins: ['transform-object-rest-spread'],
-                presets: ['@babel/preset-env', '@babel/preset-react']
+                presets: ['env', 'react']
             }
         },
         {
@@ -74,7 +74,7 @@ module.exports = [
     defaultsDeep({}, base, {
         devServer: {
             contentBase: path.resolve(__dirname, 'playground'),
-            host: '0.0.0.0',
+            host: 'localhost',
             port: process.env.PORT || 8078
         },
         entry: {
