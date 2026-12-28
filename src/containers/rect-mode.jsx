@@ -40,11 +40,11 @@ class RectMode extends React.Component {
         if (this.tool && nextProps.selectedItems !== this.props.selectedItems) {
             this.tool.onSelectionChanged(nextProps.selectedItems);
         }
-        if (this.tool && nextProps.roundedCornerSize !== this.props.roundedCornerSize) {
-            this.tool.setRoundedCornerSize(nextProps.roundedCornerSize);
-        }
         if (this.tool && this.tool.getCurrentCornersToRound() !== this.props.cornersToRound) {
             this.tool.setRoundedCornerSize(this.tool.getRoundedCornerSize());
+        }
+        if (this.tool && nextProps.roundedCornerSize !== this.props.roundedCornerSize) {
+            this.tool.setRoundedCornerSize(nextProps.roundedCornerSize);
         }
 
         if (nextProps.isRectModeActive && !this.props.isRectModeActive) {
