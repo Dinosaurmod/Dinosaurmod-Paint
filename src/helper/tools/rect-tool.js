@@ -50,6 +50,7 @@ class RectTool extends paper.Tool {
         this.active = false;
 
         this.roundedCornerSize = 0;
+        this.currentCornersToRound = this.cornersToRound();
     }
     getHitOptions () {
         return {
@@ -76,11 +77,12 @@ class RectTool extends paper.Tool {
     }
     setRoundedCornerSize (newCornerSize) {
         this.roundedCornerSize = newCornerSize;
+        this.currentCornersToRound = this.cornersToRound();
 
         // if editing a rect, update the curves
         const oldRect = paper.project.selectedItems[0];
         if (oldRect) {
-            const rounded = new paper.Path.Rectangle(oldRect.bounds, newCornerSize, newCornerSize != null ? this.cornersToRound() : null);
+            const rounded = new paper.Path.Rectangle(oldRect.bounds, newCornerSize, newCornerSize != null ? this.currentCornersToRound : null);
             oldRect.segments = rounded.segments;
             oldRect.closed = true;
             rounded.remove();
@@ -90,6 +92,9 @@ class RectTool extends paper.Tool {
     }
     getRoundedCornerSize () {
         return this.roundedCornerSize === 0 ? null : this.roundedCornerSize;
+    }
+    getCurrentCornersToRound () {
+        return this.currentCornersToRound;
     }
     handleMouseDown (event) {
         if (event.event.button > 0) return; // only first mouse button
@@ -123,7 +128,7 @@ class RectTool extends paper.Tool {
             rect.size = squareDimensions.size.abs();
         }
 
-        this.rect = new paper.Path.Rectangle(rect, this.roundedCornerSize === 0 ? null : this.roundedCornerSize, this.cornersToRound());
+        this.rect = new paper.Path.Rectangle(rect, this.roundedCornerSize === 0 ? null : this.roundedCornerSize, this.currentCornersToRound);
         if (event.modifiers.alt) {
             this.rect.position = event.downPoint;
         } else if (event.modifiers.shift || isPerfectValue) {
