@@ -90,7 +90,11 @@ class TextTool extends paper.Tool {
         this.active = false;
         this.lastTypeEvent = null;
         this.lastEvent = null;
-        this.styles = {};
+        this.styles = {
+            isItalic: false,
+            isUnderline: false,
+            isBold: false
+        };
 
         // If text selected and then activate this tool, switch to text edit mode for that text
         // If double click on text while in select mode, does mode change to text mode? Text fully selected by default
@@ -199,20 +203,20 @@ class TextTool extends paper.Tool {
             textBox.originalMatrix = textBox.matrix.clone();
         }
         
-        if (this.isItalic) {
+        if (this.styles.isItalic) {
             textBox.matrix = textBox.originalMatrix.clone();
             textBox.skew(-15, 0);
         } else {
             textBox.matrix = textBox.originalMatrix.clone();
         }
 
-        if (this.isItalic) {
+        if (this.styles.isItalic) {
             this.element.style.fontStyle = 'italic';
         } else {
             this.element.style.fontStyle = 'normal';
         }
 
-        if (this.isUnderline) {
+        if (this.styles.isUnderline) {
             this.element.style.textDecoration = 'underline';
             this.element.style.textDecorationColor = this.element.style.color || 'inherit';
             textBox.textDecoration = 'underline';
@@ -221,7 +225,7 @@ class TextTool extends paper.Tool {
             textBox.textDecoration = 'none';
         }
 
-        if (TextTool.isBold) {
+        if (this.styles.isBold) {
             this.element.style.fontWeight = 'bold';
             textBox.fontWeight = 'bold';
         } else {

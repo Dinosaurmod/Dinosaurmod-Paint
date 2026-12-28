@@ -1060,10 +1060,12 @@ const ModeToolsComponent = props => {
                                 onClick={() => {props.onTextItalic(!props.isTextItalic); updateUI()}}
                                 highlighted={props.isTextItalic}
                             />
-                            {/*<LabeledIconButton
+                            <LabeledIconButton
                                 imgSrc={underlineIcon}
                                 title={'Underline'}
-                            />*/}
+                                onClick={() => {props.onTextUnderline(!props.isTextUnderline); updateUI()}}
+                                highlighted={props.isTextUnderline}
+                            />
                             <LabeledIconButton
                                 imgSrc={boldIcon}
                                 title={'Bold'}

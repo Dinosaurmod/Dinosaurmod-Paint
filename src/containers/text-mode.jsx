@@ -110,7 +110,7 @@ class TextMode extends React.Component {
         if (!nextProps.styles) {
             this.props.changeStyles({
                 isItalic: false,
-                isUnderlined: false,
+                isUnderline: false,
                 isBold: false
             });
         }
@@ -237,7 +237,7 @@ const mapDispatchToProps = (dispatch, ownProps) => ({
     },
     changeStyles: styles => {
         dispatch(setItalicValue(styles.isItalic));
-        dispatch(setUnderlineValue(styles.isUnderlined));
+        dispatch(setUnderlineValue(styles.isUnderline));
         dispatch(setBoldValue(styles.isBold));
     }
 });
