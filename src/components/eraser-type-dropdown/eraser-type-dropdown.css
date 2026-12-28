@@ -4,11 +4,11 @@
 .mod-menu-item {
     display: flex;
     margin: 0 -$grid-unit;
-    min-width: 6.25rem;
+    min-width: 5rem;
     padding: calc(2 * $grid-unit);
     padding-left: calc(3 * $grid-unit);
     padding-right: calc(3 * $grid-unit);
-    width: 8.5rem;
+    width: 5rem;
     cursor: pointer;
     transition: 0.1s ease;
     align-items: center;
@@ -45,6 +45,6 @@
     display: flex;
     font-size: 1rem;
     justify-content: space-between;
-    width: 8.5rem;
+    width: 5rem;
     height: 2rem;
 }
