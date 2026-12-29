@@ -1030,9 +1030,9 @@ const commitRectToBitmap = function (rect, bitmap) {
 };
 
 /**
- * very broken currently
  * @param {paper.Path} path Vector path to convert
  * @param {paper.Raster} bitmap raster to draw selection to
+ * @param {!function} onUpdateImage Function to let listeners know that SVG has changed.
  */
 const commitPathToBitmap = function (path, bitmap, onUpdateImage) {
     // use a similar way like convertToBitmap because i don't want to make fillPath and outlinePath functions

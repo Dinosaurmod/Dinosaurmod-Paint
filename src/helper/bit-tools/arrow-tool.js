@@ -323,7 +323,7 @@ class ArrowTool extends paper.Tool {
     commitArrow() {
         if (!this.tri) return;
 
-        commitPathToBitmap(this.tri, getRaster());
+        commitPathToBitmap(this.tri, getRaster(), this.onUpdateImage);
         this.tri.remove();
         this.tri = null;
     }
