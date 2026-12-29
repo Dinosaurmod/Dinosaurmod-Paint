@@ -1030,6 +1030,7 @@ const commitRectToBitmap = function (rect, bitmap) {
 };
 
 /**
+ * very broken currently
  * @param {paper.Path} path Vector path to convert
  * @param {paper.Raster} bitmap raster to draw selection to
  */
@@ -1037,7 +1038,6 @@ const commitPathToBitmap = function (path, bitmap, onUpdateImage) {
     // use a similar way like convertToBitmap because i don't want to make fillPath and outlinePath functions
     const filled = path.strokeWidth === 0;
     if (!(filled ? path.fillColor : path.strokeColor)) return;
-
 
     const guideLayers = hideGuideLayers(true /* includeRaster */);
     const bounds = path.bounds;
@@ -1059,14 +1059,10 @@ const commitPathToBitmap = function (path, bitmap, onUpdateImage) {
                 img,
                 new paper.Point(Math.floor(bounds.topLeft.x), Math.floor(bounds.topLeft.y)));
         }
-        if (path.clipMask === false || !path.guide) {
-            path.remove();
-        } else {
-            // Resize mask for bitmap bounds
-            path.bounds.height = ART_BOARD_HEIGHT;
-            path.bounds.width = ART_BOARD_WIDTH;
-            path.position = CENTER;
-        }
+        // Resize mask for bitmap bounds
+        path.bounds.height = ART_BOARD_HEIGHT;
+        path.bounds.width = ART_BOARD_WIDTH;
+        path.position = CENTER;
         onUpdateImage(false /* skipSnapshot */, Formats.BITMAP /* formatOverride */);
     };
     img.onerror = () => {
@@ -1075,7 +1071,7 @@ const commitPathToBitmap = function (path, bitmap, onUpdateImage) {
         const raster = path.rasterize(72, false /* insert */);
         raster.onLoad = () => {
             if (raster.width && raster.height) {
-                bitmap.drawImage(raster, raster.bounds.topLeft);
+                bitmap.drawImage(raster.canvas, raster.bounds.topLeft);
             }
             path.remove();
             onUpdateImage(false /* skipSnapshot */, Formats.BITMAP /* formatOverride */);

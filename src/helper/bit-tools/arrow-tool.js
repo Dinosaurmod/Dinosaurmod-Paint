@@ -164,7 +164,7 @@ class ArrowTool extends paper.Tool {
         } else {
             this.isBoundingBoxMode = false;
             clearSelection(this.clearSelectedItems);
-            commitArrow();
+            this.commitArrow();
         }
     }
 
