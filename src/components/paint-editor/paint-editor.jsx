@@ -224,12 +224,14 @@ const PaintEditorComponent = props => (
                     <BitArrowMode
                         onUpdateImage={props.onUpdateImage}
                     />
+                    {new URLSearchParams(location.search).has('livetests') && (
                     <BitSussyMode
                         onUpdateImage={props.onUpdateImage}
                     />
                     <BitTriangleMode
                         onUpdateImage={props.onUpdateImage}
                     />
+                    )}
                     <TextMode
                         isBitmap
                         textArea={props.textArea}
