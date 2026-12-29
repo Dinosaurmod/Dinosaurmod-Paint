@@ -78,7 +78,6 @@ class SussyTool extends paper.Tool {
         }
     }
     styleSussy () {
-        console.log(this.color, this.filled, this.thickness)
         styleShape(this.sussy, {
             fillColor: this.filled ? this.color : null,
             strokeColor: this.filled ? null : this.color,
@@ -170,7 +169,14 @@ class SussyTool extends paper.Tool {
         if (event.modifiers.alt) this.sussy.position = event.downPoint;
         else this.sussy.position = this.sussy.bounds.center;
 
+        console.log("before:", this.color, this.filled, this.thickness)
+        setColor((!this.color.primary) && (!this.color.secondary) ? {
+            primary: "#9966ff",
+            secondary: null,
+            gradientType: "SOLID"
+        } : this.color);
         this.styleSussy();
+        console.log("after:", this.color, this.filled, this.thickness)
     }
     handleMouseUp(event) {
         if (event.event.button > 0 || !this.active) return; // only first mouse button

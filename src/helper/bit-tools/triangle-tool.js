@@ -78,7 +78,6 @@ class TriangleTool extends paper.Tool {
         }
     }
     styleTriangle () {
-        console.log(this.color, this.filled, this.thickness)
         styleShape(this.tri, {
             fillColor: this.filled ? this.color : null,
             strokeColor: this.filled ? null : this.color,
@@ -188,7 +187,14 @@ class TriangleTool extends paper.Tool {
             this.tri.position = event.downPoint.add(dimensions.multiply(0.5));
         }
 
+        console.log("before:", this.color, this.filled, this.thickness)
+        setColor((!this.color.primary) && (!this.color.secondary) ? {
+            primary: "#9966ff",
+            secondary: null,
+            gradientType: "SOLID"
+        } : this.color);
         this.styleTriangle();
+        console.log("after:", this.color, this.filled, this.thickness)
     }
     handleMouseUp(event) {
         if (event.event.button > 0 || !this.active) return; // only first mouse button
