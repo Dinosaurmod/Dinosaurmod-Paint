@@ -71,6 +71,7 @@ class TriangleTool extends paper.Tool {
      * @param {Array<paper.Item>} selectedItems Array of selected items.
      */
     onSelectionChanged(selectedItems) {
+        this.styleSussy();
         this.boundingBoxTool.onSelectionChanged(selectedItems);
         if (this.tri && !this.tri.selected) {
             // Triangle/Polygon got deselected
@@ -187,14 +188,7 @@ class TriangleTool extends paper.Tool {
             this.tri.position = event.downPoint.add(dimensions.multiply(0.5));
         }
 
-        console.log("before:", this.color, this.filled, this.thickness)
-        /*this.setColor((!this.color.primary) && (!this.color.secondary) ? {
-            primary: "#9966ff",
-            secondary: null,
-            gradientType: "SOLID"
-        } : this.color);*/
         this.styleTriangle();
-        console.log("after:", this.color, this.filled, this.thickness)
     }
     handleMouseUp(event) {
         if (event.event.button > 0 || !this.active) return; // only first mouse button
