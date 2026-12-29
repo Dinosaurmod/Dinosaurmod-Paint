@@ -188,11 +188,11 @@ class TriangleTool extends paper.Tool {
         }
 
         console.log("before:", this.color, this.filled, this.thickness)
-        setColor((!this.color.primary) && (!this.color.secondary) ? {
+        /*this.setColor((!this.color.primary) && (!this.color.secondary) ? {
             primary: "#9966ff",
             secondary: null,
             gradientType: "SOLID"
-        } : this.color);
+        } : this.color);*/
         this.styleTriangle();
         console.log("after:", this.color, this.filled, this.thickness)
     }

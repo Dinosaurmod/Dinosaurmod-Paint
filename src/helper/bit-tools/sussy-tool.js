@@ -170,11 +170,11 @@ class SussyTool extends paper.Tool {
         else this.sussy.position = this.sussy.bounds.center;
 
         console.log("before:", this.color, this.filled, this.thickness)
-        setColor((!this.color.primary) && (!this.color.secondary) ? {
+        /*this.setColor((!this.color.primary) && (!this.color.secondary) ? {
             primary: "#9966ff",
             secondary: null,
             gradientType: "SOLID"
-        } : this.color);
+        } : this.color);*/
         this.styleSussy();
         console.log("after:", this.color, this.filled, this.thickness)
     }
