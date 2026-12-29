@@ -286,7 +286,7 @@ class ArrowTool extends paper.Tool {
         };
         // console.log(this.arrowPathLockedState)
 
-        styleArrow();
+        this.styleArrow();
     }
     handleMouseUp(event) {
         if (event.event.button > 0 || !this.active) return; // only first mouse button
