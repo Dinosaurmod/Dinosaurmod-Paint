@@ -93,9 +93,13 @@ import straightPointIcon from './icons/straight-point.svg';
 import bitOvalIcon from '../bit-oval-mode/oval.svg';
 import bitRectIcon from '../bit-rect-mode/rectangle.svg';
 import bitArrowIcon from '../bit-arrow-mode/arrow.svg';
+import bitSussyIcon from '../bit-sussy-mode/sussy.svg';
+import bitTriangleIcon from '../bit-triangle-mode/triangle.svg';
 import bitOvalOutlinedIcon from '../bit-oval-mode/oval-outlined.svg';
 import bitRectOutlinedIcon from '../bit-rect-mode/rectangle-outlined.svg';
 import bitArrowOutlinedIcon from '../bit-arrow-mode/arrow-outlined.svg';
+import bitSussyOutlinedIcon from '../bit-sussy-mode/sussy-outlined.svg';
+import bitTriangleOutlinedIcon from '../bit-triangle-mode/triangle-outlined.svg';
 
 const LiveInput = LiveInputHOC(Input);
 const LiveBooleanInput = LiveBoolInputHOC(BooleanInput);
@@ -624,6 +628,98 @@ const ModeToolsComponent = props => {
                     </div>
                 );
             }
+        case Modes.BIT_TRIANGLE:
+            {
+                const currentSideValue = props.trianglePolyValue;
+                const currentPointValue = props.trianglePointValue;
+                const changeFunction = props.onPolyCountSliderChange;
+                const changeFunctionPoint = props.onPointCountSliderChange;
+                const currentPerfectValue = props.isPerfectValue;
+                const changeFunctionPerfectChange = props.onPerfectChange;
+                const fillIcon = bitTriangleIcon;
+                const outlineIcon = bitTriangleOutlinedIcon;
+                return (
+                    <div className={classNames(props.className, styles.modeTools)}>
+                        <InputGroup>
+                            <LabeledIconButton
+                                highlighted={props.fillBitmapShapes}
+                                imgSrc={fillIcon}
+                                title={props.intl.formatMessage(messages.filled)}
+                                onClick={props.onFillShapes}
+                            />
+                        </InputGroup>
+                        <InputGroup>
+                            <LabeledIconButton
+                                highlighted={!props.fillBitmapShapes}
+                                imgSrc={outlineIcon}
+                                title={props.intl.formatMessage(messages.outlined)}
+                                onClick={props.onOutlineShapes}
+                            />
+                        </InputGroup>
+                        {props.fillBitmapShapes ? null : (
+                            <InputGroup>
+                                <Label text={props.intl.formatMessage(messages.thickness)}>
+                                    <LiveInput
+                                        range
+                                        small
+                                        max={MAX_STROKE_WIDTH}
+                                        min="1"
+                                        type="number"
+                                        value={props.bitBrushSize}
+                                        onSubmit={props.onBitBrushSliderChange}
+                                    />
+                                </Label>
+                            </InputGroup>)
+                        }
+                        <div>
+                            <img
+                                alt={props.intl.formatMessage(messages.currentSideCount)}
+                                title={props.intl.formatMessage(messages.currentSideCount)}
+                                className={styles.modeToolsIcon}
+                                draggable={false}
+                                src={triangleIcon}
+                            />
+                        </div>
+                        <LiveInput
+                            range
+                            small
+                            max={1000}
+                            min="3"
+                            type="number"
+                            value={currentSideValue}
+                            onSubmit={changeFunction}
+                        />
+                        <div>
+                            <img
+                                alt={props.intl.formatMessage(messages.spokeRatio)}
+                                title={props.intl.formatMessage(messages.spokeRatio)}
+                                className={styles.modeToolsIcon}
+                                draggable={false}
+                                src={triangleSpikeRatioIcon}
+                            />
+                        </div>
+                        <LiveInput
+                            range
+                            small
+                            max={1000}
+                            min="0" // Spike ratio is limited to 0.01, but setting that here makes the number input arrows work really ugly
+                            step="0.1"
+                            type="number"
+                            value={currentPointValue}
+                            onSubmit={changeFunctionPoint}
+                        />
+                        <Label text={"   " + props.intl.formatMessage(messages.perfect)}>
+                            <LiveBooleanInput
+                                range
+                                small
+                                checked={!!currentPerfectValue}
+                                onChange={changeFunctionPerfectChange}
+                                style={{transform: "translate(-40%, 0%)"}}
+                            />
+                        </Label>
+                    </div>
+                );
+            }
         case Modes.TRIANGLE:
             {
                 const currentSideValue = props.trianglePolyValue;
@@ -683,8 +779,117 @@ const ModeToolsComponent = props => {
                     </div>
                 );
             }
+        case Modes.BIT_SUSSY:
+            {
+                const currentPerfectValue = props.isPerfectValue;
+                const changeFunctionPerfectChange = props.onPerfectChange;
+
+                const fillIcon = bitSussyIcon;
+                const outlineIcon = bitSussyOutlinedIcon;
+
+                const currentlySelectedShape = props.currentlySelectedShape;
+                const changeFunction = props.onCurrentlySelectedShapeChange;
+                const selectedShapeObject = sussyToolShapes
+                    .filter(shape => shape.id === currentlySelectedShape)[0];
+                const categorizedShapes = categorizeSussyShapes(sussyToolShapes);
+                const selectableShapesList = (
+                    <InputGroup
+                        className={classNames(
+                            styles.modDashedBorder,
+                            styles.dropItemShapeToolMenu,
+                            styles.dropdownMaxItemList
+                        )}
+                    >
+                        {Object.keys(categorizedShapes).map(categoryId => categorizedShapes[categoryId].length === 0 ?
+                            (<React.Fragment key={categoryId} />) : (<React.Fragment key={categoryId}>
+                                <p className={classNames(styles.dropItemShapeToolLabel)}>
+                                    {sussyToolCategories[categoryId]}
+                                </p>
+                                {categorizedShapes[categoryId].map(shape => (
+                                    <LabeledIconButton
+                                        key={shape.id}
+                                        className={classNames(styles.dropItemShapeTool)}
+                                        hideLabel={hideLabel(props.intl.locale)}
+                                        imgSrc={`data:image/svg+xml,${encodeURIComponent(generateSussyShapeSVG(shape))}`}
+                                        title={shape.name}
+                                        onClick={() => changeFunction(shape.id)}
+                                    />
+                                ))}
+                        </React.Fragment>))}
+                    </InputGroup>
+                );
+                return (
+                    <div className={classNames(props.className, styles.modeTools)}>
+                        <InputGroup>
+                            <LabeledIconButton
+                                highlighted={props.fillBitmapShapes}
+                                imgSrc={fillIcon}
+                                title={props.intl.formatMessage(messages.filled)}
+                                onClick={props.onFillShapes}
+                            />
+                        </InputGroup>
+                        <InputGroup>
+                            <LabeledIconButton
+                                highlighted={!props.fillBitmapShapes}
+                                imgSrc={outlineIcon}
+                                title={props.intl.formatMessage(messages.outlined)}
+                                onClick={props.onOutlineShapes}
+                            />
+                        </InputGroup>
+                        {props.fillBitmapShapes ? null : (
+                            <InputGroup>
+                                <Label text={props.intl.formatMessage(messages.thickness)}>
+                                    <LiveInput
+                                        range
+                                        small
+                                        max={MAX_STROKE_WIDTH}
+                                        min="1"
+                                        type="number"
+                                        value={props.bitBrushSize}
+                                        onSubmit={props.onBitBrushSliderChange}
+                                    />
+                                </Label>
+                            </InputGroup>)
+                        }
+                        <Dropdown
+                            className={styles.modUnselect}
+                            enterExitTransitionDurationMs={20}
+                            popoverContent={
+                                <InputGroup
+                                    className={styles.modContextMenu}
+                                    rtl={props.rtl}
+                                >
+                                    {selectableShapesList}
+                                </InputGroup>
+                            }
+                            tipSize={.01}
+                        >
+                            <img
+                                src={`data:image/svg+xml,${encodeURIComponent(generateSussyShapeSVG(selectedShapeObject))}`}
+                                alt={selectedShapeObject.name}
+                                title={selectedShapeObject.name}
+                                height={16}
+                            />
+                        </Dropdown>
+                        <div>
+                            <Label text={"   " + props.intl.formatMessage(messages.perfect)}>
+                            <LiveBooleanInput
+                                range
+                                small
+                                checked={!!currentPerfectValue}
+                                onChange={changeFunctionPerfectChange}
+                                style={{transform: "translate(-40%, 0%)"}}
+                            />
+                            </Label>
+                        </div>
+                    </div>
+                );
+            }
         case Modes.SUSSY:
             {
+                const currentPerfectValue = props.isPerfectValue;
+                const changeFunctionPerfectChange = props.onPerfectChange;
+
                 const currentlySelectedShape = props.currentlySelectedShape;
                 const changeFunction = props.onCurrentlySelectedShapeChange;
                 const selectedShapeObject = sussyToolShapes
@@ -738,6 +943,17 @@ const ModeToolsComponent = props => {
                                 height={16}
                             />
                         </Dropdown>
+                        <div>
+                            <Label text={"   " + props.intl.formatMessage(messages.perfect)}>
+                            <LiveBooleanInput
+                                range
+                                small
+                                checked={!!currentPerfectValue}
+                                onChange={changeFunctionPerfectChange}
+                                style={{transform: "translate(-40%, 0%)"}}
+                            />
+                            </Label>
+                        </div>
                     </div>
                 );
             }

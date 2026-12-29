@@ -70,7 +70,8 @@ class SussyMode extends React.Component {
             this.props.setSelectedItems,
             this.props.clearSelectedItems,
             this.props.setCursor,
-            this.props.onUpdateImage
+            this.props.onUpdateImage,
+            () => this.props.isPerfectValue
         );
         this.tool.setColorState(this.props.colorState);
         this.tool.setShape(this.props.shape);
@@ -155,6 +156,7 @@ SussyMode.propTypes = {
     selectedItems: PropTypes.arrayOf(PropTypes.instanceOf(paper.Item)),
     setCursor: PropTypes.func.isRequired,
     setSelectedItems: PropTypes.func.isRequired,
+    isPerfectValue: PropTypes.bool.isRequired
 };
 
 const mapStateToProps = state => ({
@@ -162,6 +164,7 @@ const mapStateToProps = state => ({
     isSussyModeActive: state.scratchPaint.mode === Modes.SUSSY,
     selectedItems: state.scratchPaint.selectedItems,
     shape: state.scratchPaint.sussyMode.shape,
+    isPerfectValue: state.scratchPaint.isPerfectValue
 });
 const mapDispatchToProps = dispatch => ({
     clearSelectedItems: () => {

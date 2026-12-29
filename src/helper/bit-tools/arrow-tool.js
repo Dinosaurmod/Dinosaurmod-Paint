@@ -67,6 +67,7 @@ class ArrowTool extends paper.Tool {
 
         this.tri = null;
         this.color = null;
+        this.isBoundingBoxMode = null;
         this.active = false;
 
         this.canModifyState = true;

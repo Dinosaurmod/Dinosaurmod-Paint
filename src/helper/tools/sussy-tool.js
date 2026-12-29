@@ -20,11 +20,12 @@ class SussyTool extends paper.Tool {
      * @param {function} setCursor Callback to set the visible mouse cursor
      * @param {!function} onUpdateImage A callback to call when the image visibly changes
      */
-    constructor(setSelectedItems, clearSelectedItems, setCursor, onUpdateImage) {
+    constructor(setSelectedItems, clearSelectedItems, setCursor, onUpdateImage, isPerfectValue) {
         super();
         this.setSelectedItems = setSelectedItems;
         this.clearSelectedItems = clearSelectedItems;
         this.onUpdateImage = onUpdateImage;
+        this.isPerfectValue = isPerfectValue;
         this.boundingBoxTool = new BoundingBoxTool(
             Modes.SUSSY,
             setSelectedItems,
@@ -91,6 +92,8 @@ class SussyTool extends paper.Tool {
     }
     handleMouseDrag(event) {
         if (event.event.button > 0 || !this.active) return; // only first mouse button
+        
+        const isPerfectValue = this.isPerfectValue();
 
         if (this.isBoundingBoxMode) {
             this.boundingBoxTool.onMouseDrag(event);
@@ -107,7 +110,7 @@ class SussyTool extends paper.Tool {
         const shapeRatio = shapeBounds.width / shapeBounds.height;
         let finalBounds = rawBounds;
 
-        if (event.modifiers.shift) {
+        if (event.modifiers.shift || isPerfectValue) {
             const { width, height } = rawBounds.size;
             let w0 = width, h0 = height;
 
