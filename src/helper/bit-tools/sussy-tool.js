@@ -55,9 +55,9 @@ class SussyTool extends paper.Tool {
     }
     getHitOptions() {
         return {
-            segments: true,
+            segments: false,
             stroke: true,
-            curves: true,
+            curves: false,
             fill: true,
             guide: false,
             match: hitResult =>
@@ -78,6 +78,7 @@ class SussyTool extends paper.Tool {
         }
     }
     styleSussy () {
+        console.log(this.color, this.filled, this.thickness)
         styleShape(this.sussy, {
             fillColor: this.filled ? this.color : null,
             strokeColor: this.filled ? null : this.color,

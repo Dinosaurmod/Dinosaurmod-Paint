@@ -55,9 +55,9 @@ class TriangleTool extends paper.Tool {
     }
     getHitOptions() {
         return {
-            segments: true,
+            segments: false,
             stroke: true,
-            curves: true,
+            curves: false,
             fill: true,
             guide: false,
             match: hitResult =>
@@ -78,6 +78,7 @@ class TriangleTool extends paper.Tool {
         }
     }
     styleTriangle () {
+        console.log(this.color, this.filled, this.thickness)
         styleShape(this.tri, {
             fillColor: this.filled ? this.color : null,
             strokeColor: this.filled ? null : this.color,
