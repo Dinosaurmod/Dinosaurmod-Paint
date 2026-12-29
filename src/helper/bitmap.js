@@ -1029,6 +1029,62 @@ const commitRectToBitmap = function (rect, bitmap) {
     bitmap.drawImage(tmpCanvas, new paper.Point());
 };
 
+/**
+ * @param {paper.Path} path Vector path to convert
+ * @param {paper.Raster} bitmap raster to draw selection to
+ */
+const commitPathToBitmap = function (path, bitmap, onUpdateImage) {
+    // use a similar way like convertToBitmap because i don't want to make fillPath and outlinePath functions
+    const filled = path.strokeWidth === 0;
+    if (!(filled ? path.fillColor : path.strokeColor)) return;
+
+
+    const guideLayers = hideGuideLayers(true /* includeRaster */);
+    const bounds = path.bounds;
+    const svg = path.exportSVG({
+        bounds: 'content',
+        matrix: new paper.Matrix().translate(-bounds.x, -bounds.y)
+    })
+    showGuideLayers(guideLayers);
+
+    svg.setAttribute('shape-rendering', 'crispEdges');
+
+    let svgString = (new XMLSerializer()).serializeToString(svg);
+
+     // Put anti-aliased SVG into image, and dump image back into canvas
+    const img = new Image();
+    img.onload = () => {
+        if (img.width && img.height) {
+            bitmap.drawImage(
+                img,
+                new paper.Point(Math.floor(bounds.topLeft.x), Math.floor(bounds.topLeft.y)));
+        }
+        if (path.clipMask === false || !path.guide) {
+            path.remove();
+        } else {
+            // Resize mask for bitmap bounds
+            path.bounds.height = ART_BOARD_HEIGHT;
+            path.bounds.width = ART_BOARD_WIDTH;
+            path.position = CENTER;
+        }
+        onUpdateImage(false /* skipSnapshot */, Formats.BITMAP /* formatOverride */);
+    };
+    img.onerror = () => {
+        // Fallback if browser does not support SVG data URIs in images.
+        // The problem with rasterize is that it will anti-alias.
+        const raster = path.rasterize(72, false /* insert */);
+        raster.onLoad = () => {
+            if (raster.width && raster.height) {
+                bitmap.drawImage(raster, raster.bounds.topLeft);
+            }
+            path.remove();
+            onUpdateImage(false /* skipSnapshot */, Formats.BITMAP /* formatOverride */);
+        };
+    };
+    // Hash tags will break image loading without being encoded first
+    img.src = `data:image/svg+xml;utf8,${encodeURIComponent(svgString)}`
+};
+
 const selectAllBitmap = function (clearSelectedItems) {
     clearSelection(clearSelectedItems);
 
@@ -1048,6 +1104,7 @@ export {
     commitSelectionToBitmap,
     commitOvalToBitmap,
     commitRectToBitmap,
+    commitPathToBitmap,
     convertToBitmap,
     convertToVector,
     fillRect,

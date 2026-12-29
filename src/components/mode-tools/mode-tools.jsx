@@ -1162,6 +1162,57 @@ const ModeToolsComponent = props => {
                 )
             }
         case Modes.BIT_ARROW:
+            {
+                return (
+                    <div className={classNames(props.className, styles.modeTools)}>
+                        <InputGroup>
+                            <LabeledIconButton
+                                highlighted={props.fillBitmapShapes}
+                                imgSrc={fillIcon}
+                                title={props.intl.formatMessage(messages.filled)}
+                                onClick={props.onFillShapes}
+                            />
+                        </InputGroup>
+                        <InputGroup>
+                            <LabeledIconButton
+                                highlighted={!props.fillBitmapShapes}
+                                imgSrc={outlineIcon}
+                                title={props.intl.formatMessage(messages.outlined)}
+                                onClick={props.onOutlineShapes}
+                            />
+                        </InputGroup>
+                        {props.fillBitmapShapes ? null : (
+                            <InputGroup>
+                                <Label text={props.intl.formatMessage(messages.thickness)}>
+                                    <LiveInput
+                                        range
+                                        small
+                                        max={MAX_STROKE_WIDTH}
+                                        min="1"
+                                        type="number"
+                                        value={props.bitBrushSize}
+                                        onSubmit={props.onBitBrushSliderChange}
+                                    />
+                                </Label>
+                            </InputGroup>)
+                        }
+                        <div className={classNames(props.className, styles.modeTools)}>
+                            <span>{`   ` + `Hold Alt + Shift to resize arrow tip`}</span>
+                        </div>
+                        <div>
+                            <Label text={"   " + props.intl.formatMessage(messages.perfect)}>
+                            <LiveBooleanInput
+                                range
+                                small
+                                checked={!!currentPerfectValue}
+                                onChange={changeFunctionPerfectChange}
+                                style={{transform: "translate(-40%, 0%)"}}
+                            />
+                            </Label>
+                        </div>
+                    </div>
+                )
+            }
         /* falls through */
         case Modes.ARROW:
             {

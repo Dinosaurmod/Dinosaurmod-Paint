@@ -1,6 +1,7 @@
 import paper from 'dinosaurmod-paper';
 import Modes from '../../lib/modes';
 import { styleShape } from '../style-path';
+import { commitPathToBitmap } from '../bitmap';
 import { getRaster } from '../layer';
 import { clearSelection } from '../selection';
 import { getSquareDimensions } from '../math';
@@ -102,6 +103,10 @@ class ArrowTool extends paper.Tool {
      */
     onSelectionChanged(selectedItems) {
         this.boundingBoxTool.onSelectionChanged(selectedItems);
+        if (this.tri && !this.tri.selected) {
+            // Arrow got deselected
+            this.commitArrow();
+        }
     }
     styleArrow () {
         styleShape(this.tri, {
@@ -159,6 +164,7 @@ class ArrowTool extends paper.Tool {
         } else {
             this.isBoundingBoxMode = false;
             clearSelection(this.clearSelectedItems);
+            commitArrow();
         }
     }
 
@@ -308,16 +314,24 @@ class ArrowTool extends paper.Tool {
             } else {
                 this.tri.selected = true;
                 this.setSelectedItems();
-                this.tri = null;
+                this.styleArrow();
             }
         }
         this.active = false;
         this.onUpdateImage();
     }
+    commitArrow() {
+        if (!this.tri) return;
+
+        commitPathToBitmap(this.tri, getRaster());
+        this.tri.remove();
+        this.tri = null;
+    }
     handleMouseMove(event) {
         this.boundingBoxTool.onMouseMove(event, this.getHitOptions());
     }
     deactivateTool() {
+        this.commitArrow();
         this.boundingBoxTool.deactivateTool();
     }
 }
