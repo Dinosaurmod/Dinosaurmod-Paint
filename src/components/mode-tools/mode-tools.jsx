@@ -92,8 +92,10 @@ import centerSelectionIcon from './icons/centerSelection.svg';
 import straightPointIcon from './icons/straight-point.svg';
 import bitOvalIcon from '../bit-oval-mode/oval.svg';
 import bitRectIcon from '../bit-rect-mode/rectangle.svg';
+import bitArrowIcon from '../bit-arrow-mode/arrow.svg';
 import bitOvalOutlinedIcon from '../bit-oval-mode/oval-outlined.svg';
 import bitRectOutlinedIcon from '../bit-rect-mode/rectangle-outlined.svg';
+import bitArrowOutlinedIcon from '../bit-arrow-mode/arrow-outlined.svg';
 
 const LiveInput = LiveInputHOC(Input);
 const LiveBooleanInput = LiveBoolInputHOC(BooleanInput);
@@ -1162,7 +1164,9 @@ const ModeToolsComponent = props => {
                 )
             }
         case Modes.BIT_ARROW:
-            {
+            {   
+                const fillIcon = bitArrowIcon;
+                const outlineIcon = bitArrowOutlinedIcon;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
                         <InputGroup>
