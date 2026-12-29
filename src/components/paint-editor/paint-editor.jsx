@@ -225,12 +225,14 @@ const PaintEditorComponent = props => (
                         onUpdateImage={props.onUpdateImage}
                     />
                     {new URLSearchParams(location.search).has('livetests') && (
-                    <BitSussyMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
-                    <BitTriangleMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
+                        <React.Fragment>
+                            <BitSussyMode
+                                onUpdateImage={props.onUpdateImage}
+                            />
+                            <BitTriangleMode
+                                onUpdateImage={props.onUpdateImage}
+                            />
+                        </React.Fragment>
                     )}
                     <TextMode
                         isBitmap
