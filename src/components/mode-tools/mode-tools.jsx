@@ -1167,6 +1167,8 @@ const ModeToolsComponent = props => {
             {   
                 const fillIcon = bitArrowIcon;
                 const outlineIcon = bitArrowOutlinedIcon;
+                const currentPerfectValue = props.isPerfectValue;
+                const changeFunctionPerfectChange = props.onPerfectChange;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
                         <InputGroup>
