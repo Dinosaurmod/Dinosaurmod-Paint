@@ -71,7 +71,6 @@ class SussyTool extends paper.Tool {
      * @param {Array<paper.Item>} selectedItems Array of selected items.
      */
     onSelectionChanged(selectedItems) {
-        this.styleSussy();
         this.boundingBoxTool.onSelectionChanged(selectedItems);
         if (this.sussy && !this.sussy.selected) {
             // Shape got deselected
@@ -79,11 +78,13 @@ class SussyTool extends paper.Tool {
         }
     }
     styleSussy () {
+        console.log("shape before", this.filled, this.color, this.thickness)
         styleShape(this.sussy, {
             fillColor: this.filled ? this.color : null,
             strokeColor: this.filled ? null : this.color,
             strokeWidth: this.filled ? 0 : this.thickness
         });
+        console.log("shape after", this.filled, this.color, this.thickness)
     }
     setColor (color) {
         this.color = color;

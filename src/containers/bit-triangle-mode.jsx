@@ -32,6 +32,8 @@ class BitTriangleMode extends React.Component {
     }
     componentWillReceiveProps(nextProps) {
         if (this.tool) {
+            console.log("triangle nextprops", nextProps.color, nextProps.filled, nextProps.thickness)
+            console.log("triangle props", this.props.color, this.props.filled, this.props.thickness)
             if (nextProps.color !== this.props.color) {
                 this.tool.setColor(nextProps.color);
             }

@@ -71,7 +71,6 @@ class TriangleTool extends paper.Tool {
      * @param {Array<paper.Item>} selectedItems Array of selected items.
      */
     onSelectionChanged(selectedItems) {
-        this.styleSussy();
         this.boundingBoxTool.onSelectionChanged(selectedItems);
         if (this.tri && !this.tri.selected) {
             // Triangle/Polygon got deselected
@@ -79,11 +78,13 @@ class TriangleTool extends paper.Tool {
         }
     }
     styleTriangle () {
+        console.log("triangle before", this.filled, this.color, this.thickness)
         styleShape(this.tri, {
             fillColor: this.filled ? this.color : null,
             strokeColor: this.filled ? null : this.color,
             strokeWidth: this.filled ? 0 : this.thickness
         });
+        console.log("triangle after", this.filled, this.color, this.thickness)
     }
     setColor (color) {
         this.color = color;
@@ -141,6 +142,7 @@ class TriangleTool extends paper.Tool {
             oldTri.closed = true;
             path.remove();
             this.setSelectedItems();
+            this.styleTriangle();
             this.onUpdateImage();
         }
     }
