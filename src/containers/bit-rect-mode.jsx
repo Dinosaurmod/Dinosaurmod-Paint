@@ -71,7 +71,8 @@ class BitRectMode extends React.Component {
             this.props.setSelectedItems,
             this.props.clearSelectedItems,
             this.props.setCursor,
-            this.props.onUpdateImage
+            this.props.onUpdateImage,
+            () => this.props.isPerfectValue
         );
         this.tool.setColor(this.props.color);
         this.tool.setFilled(this.props.filled);
@@ -99,6 +100,7 @@ BitRectMode.propTypes = {
     filled: PropTypes.bool,
     handleMouseDown: PropTypes.func.isRequired,
     isRectModeActive: PropTypes.bool.isRequired,
+    isPerfectValue: PropTypes.bool.isRequired,
     onChangeFillColor: PropTypes.func.isRequired,
     onUpdateImage: PropTypes.func.isRequired,
     selectedItems: PropTypes.arrayOf(PropTypes.instanceOf(paper.Item)),
@@ -114,7 +116,8 @@ const mapStateToProps = state => ({
     isRectModeActive: state.scratchPaint.mode === Modes.BIT_RECT,
     selectedItems: state.scratchPaint.selectedItems,
     thickness: state.scratchPaint.bitBrushSize,
-    zoom: state.scratchPaint.viewBounds.scaling.x
+    zoom: state.scratchPaint.viewBounds.scaling.x,
+    isPerfectValue: state.scratchPaint.isPerfectValue
 });
 const mapDispatchToProps = dispatch => ({
     clearSelectedItems: () => {

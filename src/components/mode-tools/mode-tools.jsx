@@ -1087,6 +1087,9 @@ const ModeToolsComponent = props => {
         /* falls through */
         case Modes.BIT_OVAL:
             {
+                const currentPerfectValue = props.isPerfectValue;
+                const changeFunctionPerfectChange = props.onPerfectChange;
+
                 const fillIcon = props.mode === Modes.BIT_RECT ? bitRectIcon : bitOvalIcon;
                 const outlineIcon = props.mode === Modes.BIT_RECT ? bitRectOutlinedIcon : bitOvalOutlinedIcon;
                 return (
@@ -1122,6 +1125,17 @@ const ModeToolsComponent = props => {
                                 </Label>
                             </InputGroup>)
                         }
+                        <div>
+                            <Label text={"   " + props.intl.formatMessage(messages.perfect)}>
+                            <LiveBooleanInput
+                                range
+                                small
+                                checked={!!currentPerfectValue}
+                                onChange={changeFunctionPerfectChange}
+                                style={{transform: "translate(-40%, 0%)"}}
+                            />
+                            </Label>
+                        </div>
                     </div>
                 );
             }
@@ -1147,6 +1161,8 @@ const ModeToolsComponent = props => {
                     </div>
                 )
             }
+        case Modes.BIT_ARROW:
+        /* falls through */
         case Modes.ARROW:
             {
                 const currentPerfectValue = props.isPerfectValue;

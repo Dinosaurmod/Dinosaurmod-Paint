@@ -30,7 +30,8 @@ const bitmapModesObj = {
     BIT_FILL: null,
     BIT_ERASER: null,
     BIT_SELECT: null,
-    BIT_PAN: null
+    BIT_PAN: null,
+    BIT_ARROW: null
 };
 const VectorModes = keyMirror(vectorModesObj);
 const BitmapModes = keyMirror(bitmapModesObj);
@@ -49,6 +50,7 @@ const GradientToolsModes = keyMirror({
     BIT_RECT: null,
     BIT_SELECT: null,
     BIT_FILL: null,
+    BIT_ARROW: null,
 
     TEXT: null,
 

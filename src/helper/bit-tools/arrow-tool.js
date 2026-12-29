@@ -1,0 +1,327 @@
+import paper from 'dinosaurmod-paper';
+import Modes from '../../lib/modes';
+import { styleShape } from '../style-path';
+import { getRaster } from '../layer';
+import { clearSelection } from '../selection';
+import { getSquareDimensions } from '../math';
+import BoundingBoxTool from '../selection-tools/bounding-box-tool';
+import NudgeTool from '../selection-tools/nudge-tool';
+
+const constructArrowPath = (left, lineWidth, lineLength, headWidth, headLength) => {
+    if (typeof lineWidth !== "number") {
+        lineWidth = 24;
+    }
+    if (typeof lineLength !== "number") {
+        lineLength = 60;
+    }
+    if (typeof headWidth !== "number") {
+        headWidth = 60;
+    }
+    if (typeof headLength !== "number") {
+        headLength = 60;
+    }
+
+    if (left) {
+        return `M 0 ${lineWidth} H ${0 - lineLength} V ${headWidth} L ${0 - (lineLength + headLength)} 0 L ${0 - lineLength} ${0 - headWidth} V ${0 - lineWidth} H 0 Z`;
+    }
+    return `M 0 ${0 - lineWidth} H ${lineLength} V ${0 - headWidth} L ${lineLength + headLength} 0 L ${lineLength} ${headWidth} V ${lineWidth} H 0 Z`;
+}
+
+/**
+ * Tool for drawing arrows.
+ */
+class ArrowTool extends paper.Tool {
+    static get TOLERANCE() {
+        return 2;
+    }
+    /**
+     * @param {function} setSelectedItems Callback to set the set of selected items in the Redux state
+     * @param {function} clearSelectedItems Callback to clear the set of selected items in the Redux state
+     * @param {function} setCursor Callback to set the visible mouse cursor
+     * @param {!function} onUpdateImage A callback to call when the image visibly changes
+     */
+    constructor(setSelectedItems, clearSelectedItems, setCursor, onUpdateImage, isPerfectValue) {
+        super();
+        this.setSelectedItems = setSelectedItems;
+        this.clearSelectedItems = clearSelectedItems;
+        this.onUpdateImage = onUpdateImage;
+        this.isPerfectValue = isPerfectValue;
+        this.boundingBoxTool = new BoundingBoxTool(
+            Modes.BIT_ARROW,
+            setSelectedItems,
+            clearSelectedItems,
+            setCursor,
+            onUpdateImage
+        );
+        const nudgeTool = new NudgeTool(Modes.BIT_ARROW, this.boundingBoxTool, onUpdateImage);
+
+        // We have to set these functions instead of just declaring them because
+        // paper.js tools hook up the listeners in the setter functions.
+        this.onMouseDown = this.handleMouseDown;
+        this.onMouseMove = this.handleMouseMove;
+        this.onMouseDrag = this.handleMouseDrag;
+        this.onMouseUp = this.handleMouseUp;
+        this.onKeyUp = nudgeTool.onKeyUp;
+        this.onKeyDown = nudgeTool.onKeyDown;
+
+        this.tri = null;
+        this.color = null;
+        this.active = false;
+
+        this.canModifyState = true;
+        this.arrowPathState = {
+            length: 60,
+            angle: 0,
+            width: 24,
+            head: {
+                length: 60,
+                width: 60
+            }
+        };
+        this.arrowPathLocked = false;
+        this.arrowPathLockedState = {};
+        this.arrowPathLockedPositionSet = false;
+        this.arrowPathLockedPosition = { x: 0, y: 0 };
+    }
+    getHitOptions() {
+        return {
+            segments: false,
+            stroke: true,
+            curves: false,
+            fill: true,
+            guide: false,
+            match: hitResult =>
+                (hitResult.item.data && (hitResult.item.data.isScaleHandle || hitResult.item.data.isRotHandle)) ||
+                hitResult.item.selected, // Allow hits on bounding box and selected only
+            tolerance: ArrowTool.TOLERANCE / paper.view.zoom
+        };
+    }
+    /**
+     * Should be called if the selection changes to update the bounds of the bounding box.
+     * @param {Array<paper.Item>} selectedItems Array of selected items.
+     */
+    onSelectionChanged(selectedItems) {
+        this.boundingBoxTool.onSelectionChanged(selectedItems);
+    }
+    styleArrow () {
+        styleShape(this.tri, {
+            fillColor: this.filled ? this.color : null,
+            strokeColor: this.filled ? null : this.color,
+            strokeWidth: this.filled ? 0 : this.thickness
+        });
+    }
+    setColor (color) {
+        this.color = color;
+        if (this.tri) this.styleArrow();
+    }
+    setFilled (filled) {
+        if (this.filled === filled) return;
+        this.filled = filled;
+        if (this.tri && this.tri.isInserted()) {
+            this.styleArrow();
+            this.onUpdateImage();
+        }
+    }
+    setThickness (thickness) {
+        if (this.thickness === thickness * paper.view.zoom) return;
+        this.thickness = thickness * paper.view.zoom;
+        if (this.tri && this.tri.isInserted() && !this.filled) {
+            this.tri.strokeWidth = this.thickness;
+        }
+        if (this.tri && this.oval.isInserted()) {
+            this.tri.data.zoomLevel = paper.view.zoom;
+            this.onUpdateImage();
+        }
+    }
+    handleMouseDown(event) {
+        if (event.event.button > 0) return; // only first mouse button
+        this.active = true;
+
+        const pathOptions = {
+            length: 60,
+            angle: 0,
+            width: 24,
+            head: {
+                length: 60,
+                width: 60
+            }
+        };
+        this.arrowPathState = pathOptions;
+        this.canModifyState = true;
+        this.arrowPathLocked = false;
+        this.arrowPathLockedState = {};
+        this.arrowPathLockedPositionSet = false;
+        this.arrowPathLockedPosition = { x: 0, y: 0 };
+
+        if (this.boundingBoxTool.onMouseDown(
+            event, false /* clone */, false /* multiselect */, false /* doubleClicked */, this.getHitOptions())) {
+            this.isBoundingBoxMode = true;
+        } else {
+            this.isBoundingBoxMode = false;
+            clearSelection(this.clearSelectedItems);
+        }
+    }
+
+    radToDeg(rad) {
+        return rad * 180 / Math.PI;
+    }
+
+    calculateDirection(x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const direction = 90 - this.radToDeg(Math.atan2(dy, dx));
+        return direction;
+    }
+    calculateDistance(x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        return Math.sqrt((dx * dx) + (dy * dy));
+    }
+
+    handleMouseDrag(event) {
+        if (event.event.button > 0 || !this.active) return; // only first mouse button
+
+        if (this.isBoundingBoxMode) {
+            this.boundingBoxTool.onMouseDrag(event);
+            return;
+        }
+
+        const isPerfectValue = this.isPerfectValue();
+
+        if (this.tri) {
+            this.tri.remove();
+        }
+
+        // set some stuff for locking if alt is pressed
+        // alt allows other pieces of the arrow to be modified
+        const pathOptions = this.arrowPathState;
+        if (event.modifiers.alt) {
+            this.canModifyState = false;
+            this.arrowPathLocked = true;
+            if (!this.arrowPathLockedPositionSet) {
+                this.arrowPathLockedPosition = {
+                    x: event.point.x,
+                    y: event.point.y
+                };
+            }
+            this.arrowPathLockedPositionSet = true;
+        } else {
+            this.canModifyState = true;
+            this.arrowPathLocked = false;
+            this.arrowPathLockedPositionSet = false;
+            this.arrowPathLockedPosition = { x: 0, y: 0 };
+        }
+
+        if (this.canModifyState) {
+            const x1 = event.downPoint.x;
+            const y1 = event.downPoint.y;
+
+            const x2 = event.point.x;
+            const y2 = event.point.y;
+
+            pathOptions.length = this.calculateDistance(x1, y1, x2, y2);
+        }
+
+        if (this.canModifyState) {
+            const x1 = event.downPoint.x;
+            const y1 = event.downPoint.y;
+
+            const x2 = event.point.x;
+            const y2 = event.point.y;
+
+            pathOptions.angle = 90 - this.calculateDirection(x1, y1, x2, y2);
+            if (event.modifiers.shift || isPerfectValue) {
+                pathOptions.angle = Math.round((pathOptions.angle / 360) * 8) * 45;
+            }
+        }
+
+        // set extra modifications
+        if (event.modifiers.alt) {
+            if (event.modifiers.shift) {
+                // edit arrow point
+                const x1 = this.arrowPathLockedPosition.x;
+                const y1 = this.arrowPathLockedPosition.y;
+
+                const x2 = event.point.x;
+                const y2 = event.point.y;
+
+                pathOptions.head.length = this.calculateDistance(x1, y1, x2, y1);
+                pathOptions.head.width = this.calculateDistance(x1, y1, x1, y2);
+            } else {
+                // edit arrow width
+                const x1 = this.arrowPathLockedPosition.x;
+                const y1 = this.arrowPathLockedPosition.y;
+
+                const x2 = event.point.x;
+                const y2 = event.point.y;
+
+                pathOptions.width = this.calculateDistance(x1, y1, x2, y2);
+            }
+        }
+
+        this.tri = new paper.Path(constructArrowPath(
+            event.modifiers.control,
+            pathOptions.width, pathOptions.length,
+            pathOptions.head.width,
+            pathOptions.head.length
+        ));
+
+        // create new position
+        if ((!this.arrowPathLocked) && this.arrowPathLockedState) {
+            this.tri.position = event.downPoint;
+
+            const dimensions = new paper.Point(event.point.getDistance(event.downPoint),0);
+            this.tri.position = event.downPoint.add(dimensions.multiply(0.5));
+        } else if (this.arrowPathLocked) {
+            this.tri.position = this.arrowPathLockedState;
+        }
+
+        if (this.canModifyState) {
+            this.tri.rotate(pathOptions.angle, event.downPoint);
+        }
+
+        this.arrowPathLockedState = {
+            x: this.tri.position.x,
+            y: this.tri.position.y,
+        };
+        // console.log(this.arrowPathLockedState)
+
+        styleArrow();
+    }
+    handleMouseUp(event) {
+        if (event.event.button > 0 || !this.active) return; // only first mouse button
+
+        if (this.isBoundingBoxMode) {
+            this.boundingBoxTool.onMouseUp(event);
+            this.isBoundingBoxMode = null;
+            return;
+        }
+
+        this.arrowPathLockedPositionSet = false;
+        this.arrowPathLockedPosition = { x: 0, y: 0 };
+
+        if (this.tri) {
+            if (Math.abs(this.tri.size.width * this.tri.size.height) < ArrowTool.TOLERANCE / paper.view.zoom) {
+                // Tiny arrow created unintentionally?
+                this.tri.remove();
+                this.tri = null;
+            } else {
+                // Hit testing does not work correctly unless the width and height are positive
+                this.tri.size = new paper.Point(Math.abs(this.tri.size.width), Math.abs(this.tri.size.height));
+                this.tri.selected = true;
+                this.setSelectedItems();
+                this.tri = null;
+            }
+        }
+        this.active = false;
+        this.onUpdateImage();
+    }
+    handleMouseMove(event) {
+        this.boundingBoxTool.onMouseMove(event, this.getHitOptions());
+    }
+    deactivateTool() {
+        this.boundingBoxTool.deactivateTool();
+    }
+}
+
+export default ArrowTool;
