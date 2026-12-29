@@ -117,7 +117,7 @@ class ArrowTool extends paper.Tool {
     setFilled (filled) {
         if (this.filled === filled) return;
         this.filled = filled;
-        if (this.tri && this.tri.isInserted()) {
+        if (this.tri) {
             this.styleArrow();
             this.onUpdateImage();
         }
@@ -125,10 +125,10 @@ class ArrowTool extends paper.Tool {
     setThickness (thickness) {
         if (this.thickness === thickness * paper.view.zoom) return;
         this.thickness = thickness * paper.view.zoom;
-        if (this.tri && this.tri.isInserted() && !this.filled) {
+        if (this.tri && !this.filled) {
             this.tri.strokeWidth = this.thickness;
         }
-        if (this.tri && this.oval.isInserted()) {
+        if (this.tri) {
             this.tri.data.zoomLevel = paper.view.zoom;
             this.onUpdateImage();
         }
@@ -301,13 +301,11 @@ class ArrowTool extends paper.Tool {
         this.arrowPathLockedPosition = { x: 0, y: 0 };
 
         if (this.tri) {
-            if (Math.abs(this.tri.size.width * this.tri.size.height) < ArrowTool.TOLERANCE / paper.view.zoom) {
+            if (this.tri.area < ArrowTool.TOLERANCE / paper.view.zoom) {
                 // Tiny arrow created unintentionally?
                 this.tri.remove();
                 this.tri = null;
             } else {
-                // Hit testing does not work correctly unless the width and height are positive
-                this.tri.size = new paper.Point(Math.abs(this.tri.size.width), Math.abs(this.tri.size.height));
                 this.tri.selected = true;
                 this.setSelectedItems();
                 this.tri = null;
