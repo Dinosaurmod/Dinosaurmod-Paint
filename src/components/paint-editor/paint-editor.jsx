@@ -57,7 +57,6 @@ import themeIcon from './icons/theme.svg';
 import settingsIcon from './icons/settings.svg';
 
 import {openSettings, closeSettings} from '../../reducers/modals';
-import Popover from 'react-popover';
 
 const messages = defineMessages({
     bitmap: {
@@ -393,27 +392,6 @@ const PaintEditorComponent = props => (
                 </div>
             </div>
         </div>
-        <Popover
-            open={props.settingsModalVisible}
-            /*anchorEl={anchorEl}*/
-            onClose={() => props.onChangeSettings(false)}
-            anchorReference="none"
-            style={{
-                "position": "fixed",
-                "top": "50%",
-                "left": "50%"
-            }}
-            anchorOrigin={{
-                vertical: 'center',
-                horizontal: 'center',
-            }}
-            transformOrigin={{
-                vertical: 'center',
-                horizontal: 'center',
-            }}
-        >
-            <p>TEST</p>
-        </Popover>
     </div>
 );
 
