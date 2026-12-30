@@ -376,7 +376,7 @@ const PaintEditorComponent = props => (
                                 <Button
                                     className={classNames(
                                         styles.buttonGroupButton,
-                                        (settingsModalVisible ? styles.buttonGroupButtonActive : null)
+                                        (props.settingsModalVisible ? styles.buttonGroupButtonActive : null)
                                     )}
                                     onClick={() => props.onChangeSettings(!props.settingsModalVisible)}
                                 >
@@ -394,7 +394,7 @@ const PaintEditorComponent = props => (
             </div>
         </div>
         <Popover
-            open={settingsModalVisible}
+            open={props.settingsModalVisible}
             /*anchorEl={anchorEl}*/
             onClose={() => props.onChangeSettings(false)}
             anchorReference="none"
