@@ -2,8 +2,8 @@ import paper from 'dinosaurmod-paper';
 import {getGuideLayer} from './layer';
 import {getAllRootItems} from './selection';
 
-const GUIDE_BLUE = '#009dec';
-const GUIDE_GREY = '#aaaaaa';
+const GUIDE_BLUE = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : '#009dec';
+const GUIDE_GREY = (localStorage && (localStorage.getItem("dm:paint:selectionBoxColor")) != null) ? localStorage.getItem("dm:paint:selectionBoxColor") : '#aaaaaa';
 
 const setDefaultGuideStyle = function (item) {
     item.strokeWidth = 1 / paper.view.zoom;

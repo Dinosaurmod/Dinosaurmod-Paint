@@ -54,6 +54,10 @@ import zoomInIcon from './icons/zoom-in.svg';
 import zoomOutIcon from './icons/zoom-out.svg';
 import zoomResetIcon from './icons/zoom-reset.svg';
 import themeIcon from './icons/theme.svg';
+import settingsIcon from './icons/settings.svg';
+
+import {openSettings, closeSettings} from '../reducers/modals';
+import Popover from 'react-popover';
 
 const messages = defineMessages({
     bitmap: {
@@ -367,10 +371,49 @@ const PaintEditorComponent = props => (
                                 />
                             </Button>
                         </ButtonGroup>
+                        {new URLSearchParams(location.search).has('livetests') && (
+                            <ButtonGroup>
+                                <Button
+                                    className={classNames(
+                                        styles.buttonGroupButton,
+                                        (settingsModalVisible ? styles.buttonGroupButtonActive : null)
+                                    )}
+                                    onClick={() => props.onChangeSettings(!props.settingsModalVisible)}
+                                >
+                                    <img
+                                        alt="Settings"
+                                        className={styles.buttonGroupButtonIcon}
+                                        draggable={false}
+                                        src={settingsIcon}
+                                    />
+                                </Button>
+                            </ButtonGroup>
+                        )}
                     </InputGroup>
                 </div>
             </div>
         </div>
+        <Popover
+            open={settingsModalVisible}
+            /*anchorEl={anchorEl}*/
+            onClose={() => props.onChangeSettings(false)}
+            anchorReference="none"
+            style={{
+                "position": "fixed",
+                "top": "50%",
+                "left": "50%"
+            }}
+            anchorOrigin={{
+                vertical: 'center',
+                horizontal: 'center',
+            }}
+            transformOrigin={{
+                vertical: 'center',
+                horizontal: 'center',
+            }}
+        >
+            <p>TEST</p>
+        </Popover>
     </div>
 );
 
@@ -390,6 +433,7 @@ PaintEditorComponent.propTypes = {
     isEyeDropping: PropTypes.bool,
     name: PropTypes.string,
     onChangeTheme: PropTypes.func.isRequired,
+    onChangeSettings: PropTypes.func.isRequired,
     onManageFonts: PropTypes.func,
     onRedo: PropTypes.func.isRequired,
     onSwitchToBitmap: PropTypes.func.isRequired,
@@ -406,6 +450,7 @@ PaintEditorComponent.propTypes = {
     setCanvas: PropTypes.func.isRequired,
     setTextArea: PropTypes.func.isRequired,
     showRoundedRectMode: PropTypes.bool,
+    settingsModalVisible: PropTypes.bool,
     textArea: PropTypes.instanceOf(Element),
     theme: PropTypes.string,
     width: PropTypes.number,
@@ -414,9 +459,17 @@ PaintEditorComponent.propTypes = {
 };
 
 const mapStateToProps = state => ({
-    showRoundedRectMode: state.scratchPaint.addonUtil.showRoundedRectMode
+    showRoundedRectMode: state.scratchPaint.addonUtil.showRoundedRectMode,
+    settingsModalVisible: state.scratchPaint.modals.paintSettings,
+});
+
+const mapDispatchToProps = dispatch => ({
+    onChangeSettings: bool => {
+        dispatch(!!bool ? openSettings() : closeSettings());
+    }
 });
 
 export default connect(
     mapStateToProps,
+    mapDispatchToProps
 )(injectIntl(PaintEditorComponent));

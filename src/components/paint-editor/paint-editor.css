@@ -57,6 +57,10 @@ $border-radius: 0.25rem;
     padding: .35rem;
 }
 
+.button-group-button-active {
+    background-color: $motion-primary;
+}
+
 [dir="ltr"] .button-group-button {
     border-left: none;
 }
