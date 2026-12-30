@@ -56,7 +56,7 @@ import zoomResetIcon from './icons/zoom-reset.svg';
 import themeIcon from './icons/theme.svg';
 import settingsIcon from './icons/settings.svg';
 
-import {openSettings, closeSettings} from '../reducers/modals';
+import {openSettings, closeSettings} from '../../reducers/modals';
 import Popover from 'react-popover';
 
 const messages = defineMessages({
