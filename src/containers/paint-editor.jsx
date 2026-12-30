@@ -382,10 +382,12 @@ class PaintEditor extends React.Component {
                 setTextArea={this.setTextArea}
                 textArea={this.state.textArea}
                 theme={this.getEffectiveTheme()}
+                settingsModalVisible={this.props.settingsModalVisible}
                 width={this.props.width}
                 height={this.props.height}
                 zoomLevelId={this.props.zoomLevelId}
                 onChangeTheme={this.handleChangeTheme}
+                onOpenSettingsModal={this.props.onOpenSettingsModal}
                 onManageFonts={this.props.onManageFonts}
                 onRedo={this.props.onRedo}
                 onSwitchToBitmap={this.props.handleSwitchToBitmap}
@@ -411,6 +413,7 @@ PaintEditor.propTypes = {
     })).isRequired,
     onCustomFontsChanged: PropTypes.func.isRequired,
     onManageFonts: PropTypes.func,
+    onOpenSettingsModal: PropTypes.func,
     format: PropTypes.oneOf(Object.keys(Formats)), // Internal, up-to-date data format
     fontInlineFn: PropTypes.func,
     handleSwitchToBitmap: PropTypes.func.isRequired,
@@ -445,6 +448,7 @@ PaintEditor.propTypes = {
     theme: PropTypes.oneOf(['light', 'dark']),
     reduxTheme: PropTypes.oneOf(['default', 'light', 'dark']),
     setReduxTheme: PropTypes.func.isRequired,
+    settingsModalVisible: PropTypes.bool,
     width: PropTypes.number,
     height: PropTypes.number,
     updateViewBounds: PropTypes.func.isRequired,

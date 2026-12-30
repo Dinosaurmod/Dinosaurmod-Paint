@@ -2,8 +2,8 @@ import paper from 'dinosaurmod-paper';
 import {getGuideLayer} from './layer';
 import {getAllRootItems} from './selection';
 
-const GUIDE_BLUE = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : '#009dec';
-const GUIDE_GREY = (localStorage && (localStorage.getItem("dm:paint:selectionBoxColor")) != null) ? localStorage.getItem("dm:paint:selectionBoxColor") : '#aaaaaa';
+const GUIDE_BLUE = '#009dec';
+const GUIDE_GREY = '#aaaaaa';
 
 const setDefaultGuideStyle = function (item) {
     item.strokeWidth = 1 / paper.view.zoom;
@@ -21,7 +21,7 @@ const hoverItem = function (item) {
     }
     clone.parent = getGuideLayer();
     clone.position = item.position;
-    clone.strokeColor = GUIDE_BLUE;
+    clone.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
     clone.fillColor = null;
     clone.data.isHelperItem = true;
     clone.data.origItem = item;
@@ -39,7 +39,7 @@ const hoverBounds = function (item, expandBy) {
     rect.matrix = item.matrix;
     setDefaultGuideStyle(rect);
     rect.parent = getGuideLayer();
-    rect.strokeColor = GUIDE_BLUE;
+    rect.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
     rect.fillColor = null;
     rect.data.isHelperItem = true;
     rect.data.origItem = item;
@@ -55,7 +55,7 @@ const rectSelect = function (event, color) {
     const rect = new paper.Path.Rectangle(start, end);
     const zoom = 1.0 / paper.view.zoom;
     setDefaultGuideStyle(rect);
-    if (!color) color = GUIDE_GREY;
+    if (!color) color = (localStorage && (localStorage.getItem("dm:paint:selectionBoxColor")) != null) ? localStorage.getItem("dm:paint:selectionBoxColor") : GUIDE_GREY;
     rect.parent = getGuideLayer();
     rect.strokeColor = color;
     rect.data.isRectSelect = true;
@@ -65,7 +65,7 @@ const rectSelect = function (event, color) {
 };
 
 const getGuideColor = function () {
-    return GUIDE_BLUE;
+    return (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
 };
 
 const _removePaperItemsByDataTags = function (tags) {
@@ -111,7 +111,7 @@ const drawHitPoint = function (point) {
     if (point) {
         const hitPoint = paper.Path.Circle(point, 4 / paper.view.zoom /* radius */);
         hitPoint.strokeWidth = 1 / paper.view.zoom;
-        hitPoint.strokeColor = GUIDE_BLUE;
+        hitPoint.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
         hitPoint.fillColor = new paper.Color(1, 1, 1, 0.5);
         hitPoint.parent = getGuideLayer();
         hitPoint.data.isHitPoint = true;

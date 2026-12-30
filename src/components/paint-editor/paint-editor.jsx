@@ -56,8 +56,6 @@ import zoomResetIcon from './icons/zoom-reset.svg';
 import themeIcon from './icons/theme.svg';
 import settingsIcon from './icons/settings.svg';
 
-import {openSettings, closeSettings} from '../../reducers/modals';
-
 const messages = defineMessages({
     bitmap: {
         defaultMessage: 'Convert to Bitmap',
@@ -370,14 +368,14 @@ const PaintEditorComponent = props => (
                                 />
                             </Button>
                         </ButtonGroup>
-                        {new URLSearchParams(location.search).has('livetests') && (
+                        {new URLSearchParams(location.search).has('livetests') && props.onOpenSettingsModal && (
                             <ButtonGroup>
                                 <Button
                                     className={classNames(
                                         styles.buttonGroupButton,
                                         (props.settingsModalVisible ? styles.buttonGroupButtonActive : null)
                                     )}
-                                    onClick={() => props.onChangeSettings(!props.settingsModalVisible)}
+                                    onClick={() => props.onOpenSettingsModal(props.onUpdateImage)}
                                 >
                                     <img
                                         alt="Settings"
@@ -411,7 +409,7 @@ PaintEditorComponent.propTypes = {
     isEyeDropping: PropTypes.bool,
     name: PropTypes.string,
     onChangeTheme: PropTypes.func.isRequired,
-    onChangeSettings: PropTypes.func.isRequired,
+    onOpenSettingsModal: PropTypes.func,
     onManageFonts: PropTypes.func,
     onRedo: PropTypes.func.isRequired,
     onSwitchToBitmap: PropTypes.func.isRequired,
@@ -438,16 +436,8 @@ PaintEditorComponent.propTypes = {
 
 const mapStateToProps = state => ({
     showRoundedRectMode: state.scratchPaint.addonUtil.showRoundedRectMode,
-    settingsModalVisible: state.scratchPaint.modals.paintSettings,
-});
-
-const mapDispatchToProps = dispatch => ({
-    onChangeSettings: bool => {
-        dispatch(!!bool ? openSettings() : closeSettings());
-    }
 });
 
 export default connect(
-    mapStateToProps,
-    mapDispatchToProps
+    mapStateToProps
 )(injectIntl(PaintEditorComponent));
