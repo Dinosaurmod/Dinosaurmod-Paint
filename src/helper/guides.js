@@ -111,7 +111,7 @@ const drawHitPoint = function (point) {
     if (point) {
         const hitPoint = paper.Path.Circle(point, 4 / paper.view.zoom /* radius */);
         hitPoint.strokeWidth = 1 / paper.view.zoom;
-        hitPoint.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
+        hitPoint.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor") != null)) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
         hitPoint.fillColor = new paper.Color(1, 1, 1, 0.5);
         hitPoint.parent = getGuideLayer();
         hitPoint.data.isHitPoint = true;

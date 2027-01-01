@@ -47,22 +47,23 @@ import {
     categorizeShapes as categorizeSussyShapes,
 } from '../../helper/selectable-shapes.js';
 
-import copyIcon from './icons/copy.svg';
-import cutIcon from './icons/cut.svg';
-import pasteIcon from './icons/paste.svg';
-import duplicateIcon from './icons/duplicate.svg';
-import deleteIcon from './icons/delete.svg';
-import roundLine from './icons/round-line.svg';
-import squareLine from './icons/square-line.svg';
-import miterLineJoin from './icons/miter-line-join.svg';
-import roundLineJoin from './icons/round-line-join.svg';
-import bevelLineJoin from './icons/bevel-line-join.svg';
-import shapeMergeIcon from './icons/merge.svg';
-import shapeMaskIcon from './icons/mask.svg';
-import shapeSubtractIcon from './icons/subtract.svg';
-import shapeFilterIcon from './icons/filter.svg';
 
-import invertSelectedIcon from './icons/invert-selected-items.svg';
+import copyIcon from '!../../lib/tw-recolor/build!./icons/copy.svg';
+import cutIcon from '!../../lib/tw-recolor/build!./icons/cut.svg';
+import pasteIcon from '!../../lib/tw-recolor/build!./icons/paste.svg';
+import duplicateIcon from '!../../lib/tw-recolor/build!./icons/duplicate.svg';
+import deleteIcon from '!../../lib/tw-recolor/build!./icons/delete.svg';
+import roundLine from '!../../lib/tw-recolor/build!./icons/round-line.svg';
+import squareLine from '!../../lib/tw-recolor/build!./icons/square-line.svg';
+import miterLineJoin from '!../../lib/tw-recolor/build!./icons/miter-line-join.svg';
+import roundLineJoin from '!../../lib/tw-recolor/build!./icons/round-line-join.svg';
+import bevelLineJoin from '!../../lib/tw-recolor/build!./icons/bevel-line-join.svg';
+import shapeMergeIcon from '!../../lib/tw-recolor/build!./icons/merge.svg';
+import shapeMaskIcon from '!../../lib/tw-recolor/build!./icons/mask.svg';
+import shapeSubtractIcon from '!../../lib/tw-recolor/build!./icons/subtract.svg';
+import shapeFilterIcon from '!../../lib/tw-recolor/build!./icons/filter.svg';
+
+import invertSelectedIcon from '!../../lib/tw-recolor/build!./icons/invert-selected-items.svg';
 
 import alignLeftIcon from './icons/alignLeft.svg';
 import alignRightIcon from './icons/alignRight.svg';

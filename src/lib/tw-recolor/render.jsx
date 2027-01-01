@@ -1,6 +1,4 @@
-// i still have to figure out how to define theme
-
-/*import React from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
 
@@ -21,7 +19,7 @@ TWRenderRecoloredImage.propTypes = {
 };
 
 const mapStateToProps = state => ({
-    theme: window.Recolor
+    theme: state.scratchGui?.accent.accent
 });
 
 const mapDispatchToProps = () => ({});
@@ -29,4 +27,4 @@ const mapDispatchToProps = () => ({});
 export default connect(
     mapStateToProps,
     mapDispatchToProps
-)(TWRenderRecoloredImage);*/
+)(TWRenderRecoloredImage);

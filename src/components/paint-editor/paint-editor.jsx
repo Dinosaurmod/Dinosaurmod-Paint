@@ -373,7 +373,7 @@ const PaintEditorComponent = props => (
                                 <Button
                                     className={classNames(
                                         styles.buttonGroupButton,
-                                        (props.settingsModalVisible ? styles.buttonGroupButtonActive : null)
+                                        {[styles.buttonGroupButtonActive]: props.settingsModalVisible}
                                     )}
                                     onClick={() => props.onOpenSettingsModal(props.onUpdateImage)}
                                 >

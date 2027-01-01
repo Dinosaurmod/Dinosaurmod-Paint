@@ -10,6 +10,8 @@ import Button from '../button/button.jsx';
 
 import styles from './labeled-icon-button.css';
 
+import TWRenderRecoloredImage from '../../lib/tw-recolor/render.jsx';
+
 const LabeledIconButton = ({
     className,
     hideLabel,
@@ -28,14 +30,27 @@ const LabeledIconButton = ({
         onClick={onClick}
         {...props}
     >
-        <img
-            alt={imgAlt || title}
-            className={small ? styles.editFieldIconSmall : styles.editFieldIcon}
-            draggable={false}
-            src={imgSrc}
-            title={title}
-            style={imgStyles}
-        />
+        {typeof imgSrc == "function" ? (
+            /*if src is a function, it's likely modified by tw-recolor/build.js */
+            <TWRenderRecoloredImage
+                alt={imgAlt || title}
+                className={small ? styles.editFieldIconSmall : styles.editFieldIcon}
+                draggable={false}
+                src={imgSrc}
+                title={title}
+                style={imgStyles}
+            />
+        ) : (
+            <img
+                alt={imgAlt || title}
+                className={small ? styles.editFieldIconSmall : styles.editFieldIcon}
+                draggable={false}
+                src={imgSrc}
+                title={title}
+                style={imgStyles}
+            />
+        )}
+        
         {!hideLabel && <span className={small ? styles.editFieldTitleSmall : styles.editFieldTitle}>{title}</span>}
     </Button>
 );
