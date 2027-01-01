@@ -1,7 +1,7 @@
 import log from '../log/log';
 
 const CHANGE_ROUNDED_CORNER_SIZE = 'scratch-paint/rounded-rect-mode/CHANGE_ROUNDED_CORNER_SIZE';
-const initialState = {roundedCornerSize: 0};
+const initialState = {roundedCornerSize: 8};
 
 const reducer = function (state, action) {
     if (typeof state === 'undefined') state = initialState;

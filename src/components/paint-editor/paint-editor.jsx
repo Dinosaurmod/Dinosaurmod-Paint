@@ -368,7 +368,7 @@ const PaintEditorComponent = props => (
                                 />
                             </Button>
                         </ButtonGroup>
-                        {new URLSearchParams(location.search).has('livetests') && props.onOpenSettingsModal && (
+                        {props.onOpenSettingsModal && (
                             <ButtonGroup>
                                 <Button
                                     className={classNames(

@@ -21,7 +21,7 @@ const hoverItem = function (item) {
     }
     clone.parent = getGuideLayer();
     clone.position = item.position;
-    clone.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
+    clone.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor") != null)) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
     clone.fillColor = null;
     clone.data.isHelperItem = true;
     clone.data.origItem = item;
@@ -39,7 +39,7 @@ const hoverBounds = function (item, expandBy) {
     rect.matrix = item.matrix;
     setDefaultGuideStyle(rect);
     rect.parent = getGuideLayer();
-    rect.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
+    rect.strokeColor = (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor") != null)) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
     rect.fillColor = null;
     rect.data.isHelperItem = true;
     rect.data.origItem = item;
@@ -55,7 +55,7 @@ const rectSelect = function (event, color) {
     const rect = new paper.Path.Rectangle(start, end);
     const zoom = 1.0 / paper.view.zoom;
     setDefaultGuideStyle(rect);
-    if (!color) color = (localStorage && (localStorage.getItem("dm:paint:selectionBoxColor")) != null) ? localStorage.getItem("dm:paint:selectionBoxColor") : GUIDE_GREY;
+    if (!color) color = (localStorage && (localStorage.getItem("dm:paint:selectionBoxColor") != null)) ? localStorage.getItem("dm:paint:selectionBoxColor") : GUIDE_GREY;
     rect.parent = getGuideLayer();
     rect.strokeColor = color;
     rect.data.isRectSelect = true;
@@ -65,7 +65,7 @@ const rectSelect = function (event, color) {
 };
 
 const getGuideColor = function () {
-    return (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor")) != null) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
+    return (localStorage && (localStorage.getItem("dm:paint:boundingBoxColor") != null)) ? localStorage.getItem("dm:paint:boundingBoxColor") : GUIDE_BLUE;
 };
 
 const _removePaperItemsByDataTags = function (tags) {

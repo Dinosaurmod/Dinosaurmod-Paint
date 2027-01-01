@@ -548,8 +548,8 @@ const ModeToolsComponent = props => {
         case Modes.RECT:
             {
                 const currentIcon = roundedRectIcon;
-                const currentCornerValue = props.roundedCornerValue;
-                const changeFunction = props.onRoundedCornerSliderChange;
+                const currentCornerValue = props.mode == Modes.ROUNDED_RECT ? props.roundedRectCornerValue : props.roundedCornerValue;
+                const changeFunction = props.mode == Modes.ROUNDED_RECT ? props.onRoundedRectCornerSliderChange : props.onRoundedCornerSliderChange;
                 const currentPerfectValue = props.isPerfectValue;
                 const changeFunctionPerfectChange = props.onPerfectChange;
                 return (

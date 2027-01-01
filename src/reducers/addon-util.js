@@ -1,5 +1,9 @@
+const roundedRectSeparateKey = 'dm:paint:roundedRectSeparate';
+
 const TOGGLE_ROUNDED_RECT_MODE = 'scratch-paint/addon-util/TOGGLE_ROUNDED_RECT_MODE';
-const initialState = {showRoundedRectMode: false};
+const initialState = {
+    showRoundedRectMode: localStorage.getItem(roundedRectSeparateKey) === "true" ? true : false
+};
 
 const reducer = function (state, action) {
     if (typeof state === 'undefined') state = initialState;
