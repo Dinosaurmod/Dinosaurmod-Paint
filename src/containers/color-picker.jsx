@@ -200,6 +200,7 @@ class ColorPicker extends React.Component {
                 color={this.props.color}
                 color2={this.props.color2}
                 colorIndex={this.props.colorIndex}
+                colorPaletteAddonUtil={this.props.colorPalette}
                 gradientType={this.props.gradientType}
                 hue={this.state.hue}
                 isEyeDropping={this.props.isEyeDropping}
@@ -236,6 +237,7 @@ ColorPicker.propTypes = {
     color: PropTypes.string,
     color2: PropTypes.string,
     colorIndex: PropTypes.number.isRequired,
+    colorPalette: PropTypes.object.isRequired,
     gradientType: PropTypes.oneOf(Object.keys(GradientTypes)).isRequired,
     isEyeDropping: PropTypes.bool.isRequired,
     mode: PropTypes.oneOf(Object.keys(Modes)),
@@ -251,6 +253,7 @@ ColorPicker.propTypes = {
 
 const mapStateToProps = state => ({
     colorIndex: state.scratchPaint.fillMode.colorIndex,
+    colorPalette: state.scratchPaint.addonUtil.colorPalette,
     isEyeDropping: state.scratchPaint.color.eyeDropper.active,
     mode: state.scratchPaint.mode,
     rtl: state.scratchPaint.layout.rtl

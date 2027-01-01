@@ -171,3 +171,14 @@ body :global(.Popover) {
 .gradientControlButton img {
     margin-bottom: 2px;
 }
+
+
+.color-palette {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: center;
+}
+
+.color-palette-swatches {
+    margin: 3px;
+}

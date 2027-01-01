@@ -84,6 +84,29 @@ class ColorPickerComponent extends React.Component {
         return css;
     }
     render () {
+        const colorPalette = this.props.colorPaletteAddonUtil;
+        let colors = [];
+
+        colorPalette.forEach(color => {
+            if (typeof color.primary !== 'undefined') {
+                colors.push(
+                    <div
+                        className={classNames({
+                            [styles.clickable]: true,
+                            [styles.swatch]: true,
+                            [styles.activeSwatch]:
+                                (typeof color.primary !== 'undefined' && this.props.colorIndex === 0 && this.props.color === color.primary) ||
+                                (typeof color.secondary !== 'undefined' && this.props.colorIndex === 1 && this.props.color2 === color.secondary)
+                        })}
+                        onClick={() => this.props.handleHexColorChange(color.primary)}
+                        style={{
+                            "backgroundColor": color.primary
+                        }}
+                    />
+                )
+            }
+        });
+
         return (
             <div
                 className={styles.colorPickerContainer}
@@ -351,6 +374,11 @@ class ColorPickerComponent extends React.Component {
                         placeholder="#123abc"
                     />
                 </div>
+                {colors.length > 0 && (<div className={styles.colorPalette}>
+                    <div className={styles.colorPaletteSwatches}>
+                        {colors}
+                    </div>
+                </div>)}
                 <div className={styles.swatchRow}>
                     <div className={styles.swatches}>
                         {this.props.mode === Modes.BIT_LINE ||
@@ -406,6 +434,7 @@ ColorPickerComponent.propTypes = {
     color: PropTypes.string,
     color2: PropTypes.string,
     colorIndex: PropTypes.number.isRequired,
+    colorPaletteAddonUtil: PropTypes.object.isRequired,
     gradientType: PropTypes.oneOf(Object.keys(GradientTypes)).isRequired,
     hue: PropTypes.number.isRequired,
     intl: intlShape.isRequired,
