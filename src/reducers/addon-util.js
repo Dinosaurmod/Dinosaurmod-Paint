@@ -62,7 +62,23 @@ const reducer = function (state, action) {
             modifiedColorPalette = state.colorPalette.push(newColor);
             return { ...state, colorPalette: modifiedColorPalette };
         case EDIT_COLOR_FROM_PALETTE:
-            return state; // W.I.P
+            // Don't change state if no color
+            if (!action.color || !action.color.length) {
+                return state;
+            }
+            // Don't change state if no new color either
+            if (!action.newColor || !action.newColor.length) {
+                return state;
+            }
+            modifiedColorPalette = [];
+            state.colorPalette.forEach(color => {
+                if (color == action.color) {
+                    modifiedColorPalette.push(newColor)
+                } else {
+                    modifiedColorPalette.push(color)
+                }
+            });
+            return { ...state, colorPalette: modifiedColorPalette };
         case SHIFT_COLOR_IN_PALETTE:
             // Don't change state if no color
             if (!action.color || !action.color.length) {
@@ -119,10 +135,11 @@ const addColorToPalette = function (color) {
         color: color
     };
 };
-const editColorFromPalette = function (color) {
+const editColorFromPalette = function (color, newColor) {
     return {
         type: EDIT_COLOR_FROM_PALETTE,
-        color: color
+        color: color,
+        newColor: newColor
     };
 };
 const shiftColorInPalette = function (color, index) {

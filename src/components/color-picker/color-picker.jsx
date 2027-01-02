@@ -100,7 +100,7 @@ class ColorPickerComponent extends React.Component {
                                         (typeof color.primary !== 'undefined' && colorPickerThis.props.colorIndex === 0 && colorPickerThis.props.color === color.primary) ||
                                         (typeof color.secondary !== 'undefined' && colorPickerThis.props.colorIndex === 1 && colorPickerThis.props.color2 === color.secondary)
                                 })}
-                                onClick={() => colorPickerThis.props.handleHexColorChange(color.primary)}
+                                onClick={() => colorPickerThis.props.onHexColorChange(color.primary)}
                                 style={{
                                     "backgroundColor": color.primary
                                 }}
