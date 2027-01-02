@@ -90,19 +90,21 @@ class ColorPickerComponent extends React.Component {
         colorPalette.forEach(color => {
             if (typeof color.primary !== 'undefined') {
                 colors.push(
-                    <div
-                        className={classNames({
-                            [styles.clickable]: true,
-                            [styles.swatch]: true,
-                            [styles.activeSwatch]:
-                                (typeof color.primary !== 'undefined' && this.props.colorIndex === 0 && this.props.color === color.primary) ||
-                                (typeof color.secondary !== 'undefined' && this.props.colorIndex === 1 && this.props.color2 === color.secondary)
-                        })}
-                        onClick={() => this.props.handleHexColorChange(color.primary)}
-                        style={{
-                            "backgroundColor": color.primary
-                        }}
-                    />
+                    <div className={styles.colorPaletteSwatches}>
+                        <div
+                            className={classNames({
+                                [styles.clickable]: true,
+                                [styles.swatch]: true,
+                                [styles.activeSwatch]:
+                                    (typeof color.primary !== 'undefined' && this.props.colorIndex === 0 && this.props.color === color.primary) ||
+                                    (typeof color.secondary !== 'undefined' && this.props.colorIndex === 1 && this.props.color2 === color.secondary)
+                            })}
+                            onClick={() => this.props.handleHexColorChange(color.primary)}
+                            style={{
+                                "backgroundColor": color.primary
+                            }}
+                        />
+                    </div>
                 )
             }
         });
@@ -375,9 +377,7 @@ class ColorPickerComponent extends React.Component {
                     />
                 </div>
                 {colors.length > 0 && (<div className={styles.colorPalette}>
-                    <div className={styles.colorPaletteSwatches}>
-                        {colors}
-                    </div>
+                    {colors}
                 </div>)}
                 <div className={styles.swatchRow}>
                     <div className={styles.swatches}>
