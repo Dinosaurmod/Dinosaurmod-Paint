@@ -84,30 +84,38 @@ class ColorPickerComponent extends React.Component {
         return css;
     }
     render () {
-        const colorPalette = this.props.colorPaletteAddonUtil;
-        let colors = [];
+        function generateColorSwatches (colorPickerThis) {
+            const colorPalette = colorPickerThis.props.colorPaletteAddonUtil;
+            let colors = [];
 
-        colorPalette.forEach(color => {
-            if (typeof color.primary !== 'undefined') {
-                colors.push(
-                    <div className={styles.colorPaletteSwatches}>
-                        <div
-                            className={classNames({
-                                [styles.clickable]: true,
-                                [styles.swatch]: true,
-                                [styles.activeSwatch]:
-                                    (typeof color.primary !== 'undefined' && this.props.colorIndex === 0 && this.props.color === color.primary) ||
-                                    (typeof color.secondary !== 'undefined' && this.props.colorIndex === 1 && this.props.color2 === color.secondary)
-                            })}
-                            onClick={() => this.props.handleHexColorChange(color.primary)}
-                            style={{
-                                "backgroundColor": color.primary
-                            }}
-                        />
-                    </div>
-                )
-            }
-        });
+            colorPalette.forEach(color => {
+                if (typeof color.primary !== 'undefined') {
+                    colors.push(
+                        <div className={styles.colorPaletteSwatches}>
+                            <div
+                                className={classNames({
+                                    [styles.clickable]: true,
+                                    [styles.swatch]: true,
+                                    [styles.activeSwatch]:
+                                        (typeof color.primary !== 'undefined' && colorPickerThis.props.colorIndex === 0 && colorPickerThis.props.color === color.primary) ||
+                                        (typeof color.secondary !== 'undefined' && colorPickerThis.props.colorIndex === 1 && colorPickerThis.props.color2 === color.secondary)
+                                })}
+                                onClick={() => colorPickerThis.props.handleHexColorChange(color.primary)}
+                                style={{
+                                    "backgroundColor": color.primary
+                                }}
+                            />
+                        </div>
+                    )
+                }
+            });
+
+            return (<React.Fragment>
+                {colors.length > 0 && (<div className={styles.colorPalette}>
+                    {colors}
+                </div>)}
+            </React.Fragment>);
+        }
 
         return (
             <div
@@ -376,9 +384,7 @@ class ColorPickerComponent extends React.Component {
                         placeholder="#123abc"
                     />
                 </div>
-                {colors.length > 0 && (<div className={styles.colorPalette}>
-                    {colors}
-                </div>)}
+                {generateColorSwatches(this)}
                 <div className={styles.swatchRow}>
                     <div className={styles.swatches}>
                         {this.props.mode === Modes.BIT_LINE ||
